@@ -18,6 +18,8 @@ The tests in `tests/` cover the app's 12 critical user journeys, one file each, 
 - **Don't change the tests without asking.** If one fails, fix the app. If the test is out of date
   because the app was meant to change, say so and ask first.
 - Find things the way a user would: by role, label or visible text, never by id or CSS class.
+- Without a sign-in, Google often refuses file contents (see "What Google blocks" in the README), so
+  never build on downloading them on the teacher's page.
 - Google is faked in `tests/helpers.js`, and Chromium supplies a pretend camera and microphone. No test
   goes online, so try real phones, real playing and a real Google Drive by hand.
 - When adding a test, break the app on purpose to check that the test can fail.

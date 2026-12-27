@@ -7,14 +7,14 @@ const dialog = $('');
 const recorder = new Recorder();
 
 let kind = 'text';        // text, audio or video
-let step = 'ready';       // ready, recording, take or sending
+let step = 'ready';       // ready, recording or take
 let take = null;          // { blob, url }
 let problem = '';
-let send = null;
+let add = null;
 
-/** Ask for a comment on snippet `n`, and hand it to `sender`: { kind, text, blob }. If that throws, it can be tried again. */
-export function writeComment(asked, n, sender) {
-  send = sender;
+/** Ask for a comment on snippet `n`, and hand it to `adder`: { kind, text, blob }. */
+export function writeComment(asked, n, adder) {
+  add = adder;
   kind = asked;
   step = 'ready';
   problem = '';
@@ -27,12 +27,11 @@ export function writeComment(asked, n, sender) {
     turnOn();
     shakeStrings($('strings'), recorder, () => dialog.open);
   }
-  $('failed').textContent = '';
   render();
 }
 
 function render() {
-  const done = step === 'take' || step === 'sending';
+  const done = step === 'take';
   dialog.dataset.step = step;
   $('writer').hidden = kind !== 'text';
   $('recorder').hidden = kind === 'text';
@@ -40,14 +39,12 @@ function render() {
   $('take').hidden = !done;
   $('strings').hidden = done;
   $('controls').hidden = done;
-  $('again').hidden = step !== 'take' && !problem;
+  $('again').hidden = !done && !problem;
   $('clock').hidden = step !== 'recording';
   $('rec').disabled = !recorder.stream;
   $('rec-label').textContent = step === 'recording' ? t('stop') : t('comment.start');
   $('problem').textContent = problem ? t(`camera.${problem}`) : '';
-  $('text').readOnly = step === 'sending';
-  $('sending').hidden = step !== 'sending';
-  $('send').disabled = step === 'sending' || (kind !== 'text' && step !== 'take');
+  $('add').disabled = kind !== 'text' && !done;
 }
 
 async function turnOn() {
@@ -112,27 +109,15 @@ function close() {
   dialog.close();
 }
 
-$('send').addEventListener('click', async () => {
+$('add').addEventListener('click', () => {
   const text = kind === 'text' ? $('text').value.trim() : '';
   if (kind === 'text' && !text) { $('text').focus(); return; }
-  step = 'sending';
-  $('failed').textContent = '';
-  $('progress').removeAttribute('value');
-  render();
-  try {
-    await send({ kind, text, blob: take?.blob }, (done) => { $('progress').value = done; });
-    close();
-  } catch (error) {
-    step = kind === 'text' ? 'ready' : 'take';
-    if (!error.code) console.error(error);
-    $('failed').textContent = t(`error.${error.code ?? 'failed'}`);
-    render();
-  }
+  add({ kind, text, blob: take?.blob });
+  close();
 });
 
 /** Cancel, or the Esc key: ask before throwing away something they made. */
 function cancel() {
-  if (step === 'sending') return;
   if ((take || step === 'recording' || $('text').value.trim()) && !confirm(t('comment.lose'))) return;
   close();
 }

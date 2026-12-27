@@ -3,7 +3,7 @@ const { button, openApp, fakeGoogle, startSession, saveSnippet, endSession, open
 
 const WEEK = 7 * 864e5;
 
-test('a comment that can’t be sent is kept, and closed comments can be opened again', async ({ page, browser }) => {
+test('feedback that can’t be sent is kept, and closed comments can be opened again', async ({ page, browser }) => {
   const google = await fakeGoogle(page);
   await openApp(page);
   await startSession(page, 'Siciliana');
@@ -16,13 +16,14 @@ test('a comment that can’t be sent is kept, and closed comments can be opened 
   const write = button(teacher, 'Write a comment: Snippet 1');
   await write.click();
   await teacher.getByLabel('Comment', { exact: true }).fill('Slower!');
+  await button(teacher, 'Add to feedback').click();
   google.trouble = 'offline';
-  await button(teacher, 'Send comment').click();
+  await button(teacher, 'Send feedback').click();
   await expect(teacher.getByRole('alert').filter({ hasText: 'Couldn’t reach Google.' })).toBeVisible();
-  await expect(teacher.getByLabel('Comment', { exact: true })).toHaveValue('Slower!');
+  await expect(comments).toHaveText([/Slower!.*Not sent yet/]);
   google.trouble = '';
-  await button(teacher, 'Send comment').click();
-  await expect(comments).toHaveText([/Slower!/]);
+  await button(teacher, 'Send feedback').click();
+  await expect(comments).toHaveText([/Slower!.*Sent/]);
 
   // A week later there's nothing to press, until the player opens comments again.
   for (const one of [page, teacher]) await one.clock.setFixedTime(Date.now() + WEEK);
@@ -37,7 +38,8 @@ test('a comment that can’t be sent is kept, and closed comments can be opened 
   await teacher.reload();
   await write.click();
   await teacher.getByLabel('Comment', { exact: true }).fill('Better!');
-  await button(teacher, 'Send comment').click();
-  await expect(comments).toHaveText([/Slower!/, /Better!/]);
+  await button(teacher, 'Add to feedback').click();
+  await button(teacher, 'Send feedback').click();
+  await expect(comments).toHaveText([/Slower!.*Sent/, /Better!.*Sent/]);
   await teacher.context().close();
 });

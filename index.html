@@ -105,7 +105,7 @@
           <li><h3 data-i18n="how.1">Start a session</h3><p data-i18n="how.1.text">One for each practice, or for each piece you’re working on.</p></li>
           <li><h3 data-i18n="how.2">Record snippets</h3><p data-i18n="how.2.text">Film a few bars or a whole piece and write a note to go with it. Save it, or discard it and play it again.</p></li>
           <li><h3 data-i18n="how.3">Send the link</h3><p data-i18n="how.3.text">End the session to get a link. Your teacher can watch on any phone or computer, without an account.</p></li>
-          <li><h3 data-i18n="how.4">Get comments back</h3><p data-i18n="how.4.text">Your teacher can comment in writing, by voice or on video, with no account needed. The comments appear in your session, which then counts as reviewed.</p></li>
+          <li><h3 data-i18n="how.4">Get comments back</h3><p data-i18n="how.4.text">Your teacher can comment in writing, by voice or on video, with no account needed. The comments arrive together when your teacher sends them, and the session then counts as reviewed.</p></li>
         </ol>
       </section>
 
@@ -182,6 +182,12 @@
       <div class="row"><h1 id="session-title" tabindex="-1"></h1><span class="status" id="session-status"></span></div>
       <p class="muted" id="session-facts"></p>
 
+      <section class="panel" id="arrived" aria-labelledby="arrived-title" hidden>
+        <h2 id="arrived-title" data-i18n="arrived">Your teacher has sent feedback</h2>
+        <p data-i18n="arrived.text">Google may ask you to confirm your account before it’s shown.</p>
+        <div class="controls"><button type="button" class="primary-btn" id="read" data-i18n="arrived.show">Show the feedback</button></div>
+      </section>
+
       <section class="panel share" id="share" hidden>
         <h2 data-i18n="share">The link for your teacher</h2>
         <p data-i18n="share.text">Send this to your teacher. Anyone who has it can watch the session, and leave comments on it.</p>
@@ -216,6 +222,15 @@
       <p class="empty" id="watch-problem" role="status"></p>
       <p class="muted" id="watch-hint" hidden></p>
       <ol class="snippets" id="watch-snippets"></ol>
+      <section class="outbox" id="outbox" data-i18n-label="outbox" aria-label="Your feedback" hidden>
+        <p id="outbox-state" role="status"></p>
+        <p id="outbox-failed" role="alert"></p>
+        <div class="saving" id="outbox-sending" hidden>
+          <label for="outbox-progress" data-i18n="sending">Sending your feedback…</label>
+          <progress id="outbox-progress" max="1"></progress>
+        </div>
+        <button type="button" class="primary-btn" id="outbox-send" data-i18n="feedback.send">Send feedback</button>
+      </section>
     </div>
 
     <footer class="copyright" translate="no">© 2026 Marc Cohen</footer>
@@ -257,15 +272,10 @@
       </div>
       <label class="note" for="comment-text" id="comment-writer"><span data-i18n="comment">Comment</span>
         <textarea id="comment-text" rows="5" maxlength="5000"></textarea></label>
-      <div class="saving" id="comment-sending" hidden>
-        <label for="comment-progress" data-i18n="sending">Sending your comment…</label>
-        <progress id="comment-progress" max="1"></progress>
-      </div>
-      <p id="comment-failed" role="alert"></p>
     </div>
     <div class="dialog-foot">
       <button type="button" class="soft-btn" id="comment-cancel" data-i18n="cancel">Cancel</button>
-      <button type="button" class="primary-btn" id="comment-send" data-i18n="comment.send">Send comment</button>
+      <button type="button" class="primary-btn" id="comment-add" data-i18n="comment.add">Add to feedback</button>
     </div>
   </dialog>
 

@@ -9,6 +9,7 @@
 import * as drive from './drive.js';
 import { Recorder, canRecord, problemOf, runClock, shakeStrings } from './recorder.js';
 import { writeComment } from './comment.js';
+import * as store from './feedback.js';
 import { languagePicker, locale, startLanguage, t, tn } from './i18n.js';
 
 startLanguage('encore:lang');
@@ -25,6 +26,7 @@ const el = (tag, props = {}, ...children) => {
 // straight away; null means Drive was never connected here.
 let sessions = null;
 try { sessions = JSON.parse(localStorage.getItem('encore:sessions')); } catch {}
+for (const session of sessions ?? []) session.feedback ??= []; // a copy from before feedback came all at once
 function keep() {
   try {
     if (sessions) localStorage.setItem('encore:sessions', JSON.stringify(sessions));
@@ -33,37 +35,43 @@ function keep() {
 }
 const update = (session, changes) => { Object.assign(session, changes); keep(); render(); };
 
-// A comment from the teacher counts as a review, unless the player says otherwise.
-const isReviewed = (session) => session.reviewed ?? session.comments.length > 0;
+// Feedback from the teacher counts as a review, unless the player says otherwise.
+const isReviewed = (session) => session.reviewed ?? session.feedback.length > 0;
+const commentsOf = (session) => session.feedback.flatMap(({ comments }) => comments ?? []);
+const unread = (session) => session.feedback.filter(({ comments }) => !comments);
 const statusOf = (session) => (isReviewed(session) ? 'reviewed' : session.shared ? 'waiting' : 'open');
 const ORDER = ['waiting', 'open', 'reviewed'];
 const byReview = (a, b) => ORDER.indexOf(statusOf(a)) - ORDER.indexOf(statusOf(b)) || b.created.localeCompare(a.created);
 
 const day = (date, options = { dateStyle: 'medium' }) => new Intl.DateTimeFormat(locale(), options).format(new Date(date));
-const facts = (session) => [day(session.created), tn('count', session.snippets.length), ...(session.comments.length ? [tn('comments.count', session.comments.length)] : [])].join(' · ');
+const facts = (session, comments = commentsOf(session).length) => [day(session.created), tn('count', session.snippets.length), ...(comments ? [tn('comments.count', comments)] : [])].join(' · ');
 
 async function sync() {
-  const known = new Map(sessions?.flatMap((session) => session.comments).map((comment) => [comment.id, comment]));
+  const known = new Map(sessions?.flatMap((session) => session.feedback).map((one) => [one.id, one]));
   sessions = await drive.listSessions();
-  for (const session of sessions) session.comments = session.comments.map((comment) => known.get(comment.id) ?? comment);
+  for (const session of sessions) session.feedback = session.feedback.map((one) => known.get(one.id) ?? one);
   keep();
   render();
 }
 
-/** Look for new comments. A sent session can be read by anyone, so this needs no sign-in. */
-async function checkComments(session) {
+/** Look for new feedback. Anyone can see that a sent session has some, but only the player can read it. */
+async function checkFeedback(session) {
   try {
-    const { comments } = await drive.readShared(session);
-    const news = comments.filter((comment) => !session.comments.some((old) => old.id === comment.id));
-    // Those that a list from Drive only named, too.
-    const unread = [...session.comments.filter((comment) => !comment.kind), ...news];
-    if (!unread.length) return;
-    const read = new Map((await Promise.all(unread.map(drive.readComment))).map((comment) => [comment.id, comment]));
+    const { feedback } = await drive.readShared(session);
     if (!sessions?.includes(session)) return; // deleted, or replaced by a newer list, meanwhile
-    update(session, { comments: [...session.comments, ...news].map((comment) => read.get(comment.id) ?? comment) });
+    const news = feedback.filter((one) => !session.feedback.some((old) => old.id === one.id));
+    if (news.length) update(session, { feedback: [...session.feedback, ...news] });
+    if (drive.isSignedIn()) await readFeedback(session);
   } catch (error) {
     console.warn('No news from Google Drive:', error.message); // the page works without
   }
+}
+
+async function readFeedback(session) {
+  const news = unread(session);
+  if (!news.length) return;
+  const read = new Map(await Promise.all(news.map(async (one) => [one.id, await drive.readFeedback(one)])));
+  update(session, { feedback: session.feedback.map((one) => (read.has(one.id) ? { ...one, comments: read.get(one.id) } : one)) });
 }
 
 // ───────── Doing things with Drive ─────────
@@ -96,12 +104,6 @@ async function withDrive(work) {
   }
 }
 
-/** The same for what anyone can read, which needs no sign-in. */
-async function publicly(work) {
-  clearProblem();
-  try { await work(); } catch (error) { showProblem(error); }
-}
-
 // ───────── Pages ─────────
 let page = { name: 'home' };
 const find = (id) => sessions?.find((session) => session.id === id);
@@ -117,6 +119,8 @@ function readAddress() {
 }
 
 const unsaved = () => page.name === 'record' && (recorder.recording || Boolean(take));
+// The teacher's comments survive leaving the page, unless they're on their way or the browser couldn't keep them.
+const atRisk = () => page.name === 'watch' && (sending || drafts().some((comment) => comment.unkept));
 
 function open({ first = false } = {}) {
   const next = readAddress();
@@ -132,8 +136,8 @@ function open({ first = false } = {}) {
   // Google's script is only for people with sessions of their own, not for the teacher.
   if (page.name !== 'watch' && drive.isSetUp()) drive.prepare().catch(() => {});
   if (page.name === 'watch') loadShared();
-  if (page.name === 'home') sessions?.filter((session) => !session.archived && statusOf(session) === 'waiting').forEach(checkComments);
-  if (page.name === 'session' && find(page.id).shared) checkComments(find(page.id));
+  if (page.name === 'home') sessions?.filter((session) => !session.archived && statusOf(session) === 'waiting').forEach(checkFeedback);
+  if (page.name === 'session' && find(page.id).shared) checkFeedback(find(page.id));
   if (page.name === 'record') enterStudio();
   render();
   if (!first) {
@@ -142,7 +146,7 @@ function open({ first = false } = {}) {
   }
 }
 addEventListener('hashchange', () => open());
-addEventListener('beforeunload', (event) => { if (unsaved()) event.preventDefault(); });
+addEventListener('beforeunload', (event) => { if (unsaved() || atRisk()) event.preventDefault(); });
 
 function render() {
   if (page.name === 'home') renderHome();
@@ -242,11 +246,14 @@ function renderSession() {
   $('session-title').textContent = session.name;
   badge($('session-status'), session);
   $('session-facts').textContent = facts(session);
+  $('arrived').hidden = !unread(session).length;
   $('share').hidden = !session.shared;
   $('link').value = session.shared ? drive.linkUrl(session) : '';
   const until = session.commentsUntil ?? 0;
   $('until').textContent = Date.parse(until) > Date.now() ? t('until', { date: day(until, { weekday: 'long', day: 'numeric', month: 'long' }) }) : t('until.over');
-  $('snippets').replaceChildren(...session.snippets.map((snippet, i) => snippetItem(snippet, i, session.shared, session.comments)));
+  $('snippets').replaceChildren(...session.snippets.map((snippet, i) => snippetItem(snippet, i,
+    fetchedPlayer({ id: snippet.id, title: t('snippet', { n: i + 1 }), label: t('play', { n: i + 1 }), load: () => drive.readSnippet(snippet.id) }),
+    commentList(snippet, i, commentsOf(session)))));
   $('no-snippets').hidden = session.snippets.length > 0;
   $('session-open').hidden = session.shared;
   $('add').href = `#/session/${session.id}/record`;
@@ -264,23 +271,20 @@ function forgetVideos() {
   videos.clear();
 }
 
-/** A sound or video to play in `frame`. If a file from Drive won't, offer Google Drive's own page for it. */
-function player(frame, { src, kind = 'video', title, id }) {
+/** A sound or video to play in `frame`. Calls `onFail` if it won't. */
+function player(frame, { src, kind = 'video', title }, onFail = () => frame.replaceChildren(el('p', { className: 'stage-note', textContent: t('video.failed') }))) {
   const node = el(kind, { controls: true, playsInline: true, preload: 'metadata', src });
   node.setAttribute('aria-label', title);
   // Phones film upright: give the video its own shape.
   node.addEventListener('loadedmetadata', () => { if (node.videoWidth) frame.style.aspectRatio = node.videoWidth / node.videoHeight; });
-  node.addEventListener('error', () => {
-    const link = id && el('a', { href: drive.driveUrl(id), target: '_blank', rel: 'noopener', className: 'soft-btn', textContent: t('video.drive') });
-    frame.replaceChildren(el('div', { className: 'stage-note' }, el('p', { textContent: t('video.failed') }), link || ''));
-  });
+  node.addEventListener('error', onFail);
   frame.className = kind === 'video' ? 'stage' : 'sound';
   frame.replaceChildren(node);
   return node;
 }
 
-/** A play button that first fetches what it plays. `load` gives a Blob. */
-function fetchedPlayer({ id, kind = 'video', title, label, load, work }) {
+/** A play button that first fetches what it plays, with the player's sign-in. `load` gives a Blob. */
+function fetchedPlayer({ id, kind = 'video', title, label, load }) {
   const frame = el('div', { className: kind === 'video' ? 'stage' : 'sound' });
   if (videos.has(id)) {
     player(frame, { src: videos.get(id), kind, title });
@@ -289,7 +293,7 @@ function fetchedPlayer({ id, kind = 'video', title, label, load, work }) {
   const play = el('button', { type: 'button', className: 'play-btn' });
   play.setAttribute('aria-label', label);
   play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
-  play.addEventListener('click', () => work(async () => {
+  play.addEventListener('click', () => withDrive(async () => {
     const url = URL.createObjectURL(await load());
     videos.set(id, url);
     const node = player(frame, { src: url, kind, title });
@@ -300,31 +304,47 @@ function fetchedPlayer({ id, kind = 'video', title, label, load, work }) {
   return frame;
 }
 
-/** A snippet with its note and comments. Anyone can stream a shared one; a private one is fetched with the player's sign-in. */
-function snippetItem(snippet, i, isShared, comments, ...more) {
-  const title = t('snippet', { n: i + 1 }), id = snippet.id;
-  let frame;
-  if (isShared) player(frame = el('div'), { src: drive.videoUrl(id), title, id });
-  else frame = fetchedPlayer({ id, title, label: t('play', { n: i + 1 }), load: () => drive.readSnippet(id), work: withDrive });
-  return el('li', { className: 'snippet' }, el('h2', { textContent: title }), frame,
-    ...(snippet.note ? [el('p', { className: 'snippet-note', textContent: snippet.note })] : []),
-    commentList(snippet, i, comments), ...more);
+/** A shared snippet, for the teacher: straight from Google, or in Drive's own player once Google has refused that. */
+let refused = false;
+function sharedPlayer({ id }, title) {
+  const frame = el('div', { className: 'stage' });
+  const embed = () => {
+    refused = true;
+    frame.style.aspectRatio = '';
+    frame.replaceChildren(el('iframe', { src: drive.embedUrl(id), title, allow: 'autoplay; fullscreen' }));
+    if (!frame.nextElementSibling?.matches('.in-drive')) frame.after(el('a', { href: drive.driveUrl(id), target: '_blank', rel: 'noopener', className: 'text-btn in-drive', textContent: t('video.drive') }));
+  };
+  if (refused) queueMicrotask(embed); // once it's on the page
+  else player(frame, { src: drive.videoUrl(id), title }, embed);
+  return frame;
 }
 
-function commentList(snippet, i, comments) {
+/** A snippet with its note and whatever belongs under it. */
+function snippetItem(snippet, i, frame, ...more) {
+  return el('li', { className: 'snippet' }, el('h2', { textContent: t('snippet', { n: i + 1 }) }), frame,
+    ...(snippet.note ? [el('p', { className: 'snippet-note', textContent: snippet.note })] : []), ...more);
+}
+
+function commentList(snippet, i, comments, item = commentItem) {
   const list = el('ul', { className: 'comments' });
   list.setAttribute('aria-label', t('comments', { n: i + 1 }));
-  list.append(...comments.filter((comment) => comment.snippet === snippet.id && comment.kind !== 'unknown').map(commentItem));
+  list.append(...comments.filter((comment) => comment.snippet === snippet.id).map(item));
   return list;
 }
 
+const titleOf = (kind) => (kind === 'audio' ? t('comment.audio') : t('comment.video'));
+
 function commentItem(comment) {
   const { id, kind, text } = comment;
-  const item = el('li', { className: 'comment' }, el('p', { className: 'comment-by', textContent: t('comment.by') }));
-  if (kind === 'text') item.append(el('p', { className: 'comment-text', textContent: text }));
-  else item.append(fetchedPlayer({ id, kind, title: kind === 'audio' ? t('comment.audio') : t('comment.video'), label: kind === 'audio' ? t('comment.playAudio') : t('comment.playVideo'), load: () => drive.readCommentMedia(comment), work: publicly }));
-  return item;
+  return el('li', { className: 'comment' }, el('p', { className: 'comment-by', textContent: t('comment.by') }),
+    kind === 'text' ? el('p', { className: 'comment-text', textContent: text })
+      : fetchedPlayer({ id, kind, title: titleOf(kind), label: kind === 'audio' ? t('comment.playAudio') : t('comment.playVideo'), load: () => drive.readCommentMedia(comment) }));
 }
+
+$('read').addEventListener('click', () => withDrive(async () => {
+  await readFeedback(find(page.id));
+  $('snippets').querySelector('.comment')?.scrollIntoView({ block: 'center' });
+}));
 
 for (const button of document.querySelectorAll('.end-btn')) {
   button.addEventListener('click', () => {
@@ -351,7 +371,7 @@ $('delete').addEventListener('click', () => askDelete(find(page.id)));
 $('extend').addEventListener('click', () => {
   const session = find(page.id);
   withDrive(async () => {
-    await drive.openComments(session);
+    await drive.openFeedback(session);
     update(session, {});
   });
 });
@@ -499,15 +519,19 @@ $('save').addEventListener('click', async () => {
 
 // ───────── The teacher's page ─────────
 let shared = null, sharedProblem = '';
+let written = [];     // the teacher's comments on it, sent or not; feedback.js keeps them
+let sending = false, sendProblem = '';
+const drafts = () => written.filter((comment) => !comment.sent);
+
 async function loadShared() {
   const { hash, id, key } = page;
   shared = null;
-  sharedProblem = '';
+  sharedProblem = sendProblem = '';
+  written = [];
   try {
     if (!drive.isSetUp()) throw new drive.DriveError('setup');
-    const found = await drive.readShared({ id, key });
-    const [box, ...comments] = await Promise.all([drive.readBox(found), ...found.comments.map(drive.readComment)]);
-    if (page.hash === hash) shared = { ...found, ...box, comments, tried: [] };
+    const [found, mine] = await Promise.all([drive.readShared({ id, key }), store.load(id)]);
+    if (page.hash === hash) [shared, written] = [{ ...found, tried: [] }, mine];
   } catch (error) {
     sharedProblem = error.code ?? 'failed';
     if (!error.code) console.error(error);
@@ -517,36 +541,98 @@ async function loadShared() {
 
 function renderShared() {
   $('watch-title').textContent = shared?.name ?? '';
-  $('watch-facts').textContent = shared ? facts(shared) : '';
   $('watch-problem').hidden = Boolean(shared);
   $('watch-problem').textContent = !sharedProblem ? t('watch.loading') : sharedProblem === 'missing' ? t('watch.missing') : sharedProblem === 'network' ? t('error.network') : t('watch.failed');
   const isOpen = Date.parse(shared?.until) > Date.now();
   $('watch-hint').hidden = !shared;
   $('watch-hint').textContent = isOpen ? t('watch.hint') : t('error.closed');
   $('watch-snippets').replaceChildren(...(shared?.snippets ?? []).map((snippet, i) => {
+    const title = t('snippet', { n: i + 1 });
     const button = (kind, text) => {
       const node = el('button', { type: 'button', className: 'soft-btn', textContent: text });
-      node.setAttribute('aria-label', `${text}: ${t('snippet', { n: i + 1 })}`);
-      node.addEventListener('click', () => comment(snippet, i, kind));
+      node.setAttribute('aria-label', `${text}: ${title}`);
+      node.addEventListener('click', () => writeComment(kind, i + 1, (made) => addDraft({ ...made, snippet: snippet.id })));
       return node;
     };
-    return snippetItem(snippet, i, true, shared.comments,
+    return snippetItem(snippet, i, sharedPlayer(snippet, title), commentList(snippet, i, written, writtenItem),
       ...(isOpen ? [el('div', { className: 'controls comment-with' }, button('text', t('comment.write')), button('audio', t('comment.recordAudio')), button('video', t('comment.recordVideo')))] : []));
   }));
+  renderOutbox();
 }
 
-function comment(snippet, i, kind) {
-  const session = shared;
-  writeComment(kind, i + 1, async (made, onProgress) => {
-    const saved = await drive.leaveComment(session, { ...made, snippet: snippet.id }, onProgress);
-    if (made.blob) videos.set(saved.id, URL.createObjectURL(made.blob)); // no need to fetch it back
-    session.comments.push(saved);
-    if (shared !== session) return;
-    // Only this snippet's comments: drawing the page again would stop a video that's playing.
-    $('watch-snippets').children[i].querySelector('.comments').replaceWith(commentList(snippet, i, session.comments));
-    $('watch-facts').textContent = facts(session);
-  });
+/** One of the teacher's own comments. Until it's sent it can still be deleted. */
+function writtenItem(comment) {
+  const { id, kind, text, blob, sent } = comment;
+  const item = el('li', { className: sent ? 'comment' : 'comment draft' });
+  if (kind === 'text') item.append(el('p', { className: 'comment-text', textContent: text }));
+  else {
+    if (!videos.has(id)) videos.set(id, URL.createObjectURL(blob));
+    const frame = el('div');
+    player(frame, { src: videos.get(id), kind, title: titleOf(kind) });
+    item.append(frame);
+  }
+  const foot = el('div', { className: 'comment-foot' }, el('span', { className: 'comment-by', textContent: sent ? t('comment.sent') : t('comment.draft') }));
+  if (!sent) {
+    const remove = el('button', { type: 'button', className: 'text-btn danger', textContent: t('delete') });
+    remove.setAttribute('aria-label', t('comment.delete'));
+    remove.disabled = sending;
+    remove.addEventListener('click', async () => {
+      if (sending || !confirm(t('comment.lose'))) return;
+      await store.drop(id);
+      written = written.filter((other) => other !== comment);
+      renderWritten(comment.snippet);
+    });
+    foot.append(remove);
+  }
+  item.append(foot);
+  return item;
 }
+
+/** Draw one snippet's comments again, or everyone's. Drawing the whole page would stop a video that's playing. */
+function renderWritten(only) {
+  shared.snippets.forEach((snippet, i) => {
+    if (only && snippet.id !== only) return;
+    $('watch-snippets').children[i].querySelector('.comments').replaceWith(commentList(snippet, i, written, writtenItem));
+  });
+  renderOutbox();
+}
+
+function renderOutbox() {
+  const waiting = drafts().length;
+  $('watch-facts').textContent = shared ? facts(shared, written.length) : '';
+  $('outbox').hidden = !shared || !written.length;
+  $('outbox-state').textContent = sending ? '' : waiting ? tn('outbox.waiting', waiting) : t('outbox.sent');
+  $('outbox-failed').textContent = sendProblem && t(`error.${sendProblem}`);
+  $('outbox-sending').hidden = !sending;
+  $('outbox-send').hidden = sending || !waiting;
+}
+
+async function addDraft(made) {
+  const comment = { id: crypto.randomUUID(), session: shared.id, created: Date.now(), sent: false, ...made };
+  written.push(comment);
+  sendProblem = '';
+  renderWritten(comment.snippet);
+  comment.unkept = !await store.keep(comment);
+}
+
+$('outbox-send').addEventListener('click', async () => {
+  const session = shared, outgoing = drafts();
+  if (sending) return;
+  sending = true;
+  sendProblem = '';
+  $('outbox-progress').removeAttribute('value');
+  renderWritten();
+  try {
+    await drive.sendFeedback(session, outgoing, (done) => { $('outbox-progress').value = done; });
+    for (const comment of outgoing) comment.sent = true;
+    await store.keep(...outgoing);
+  } catch (error) {
+    if (!error.code) console.error(error);
+    sendProblem = error.code ?? 'failed';
+  }
+  sending = false;
+  if (shared === session) renderWritten();
+});
 
 // ───────── Settings and dialogs ─────────
 const schemeMeta = document.querySelector('meta[name="color-scheme"]');

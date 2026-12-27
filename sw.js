@@ -1,7 +1,7 @@
 // Offline support: network first, falling back to the cached app shell.
 // Saving needs the network anyway; this keeps the app opening instantly and
 // working as an installed app. Bump VERSION whenever any file below changes.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `encore-${VERSION}`;
 const ASSETS = [
   './',
@@ -16,6 +16,7 @@ const ASSETS = [
   './config.js',
   './comment.js',
   './drive.js',
+  './feedback.js',
   './recorder.js',
   './manifest.webmanifest',
   './icons/icon.svg',

@@ -3,12 +3,17 @@
 //   Encore/                     one folder for the app
 //     <session name>/           one folder for each session
 //       1. <session name>.mp4   one video for each snippet; its description is the player's note
-//       Comment <slot>          the teacher's comments: text, audio or video
-//       Comment box.json        where to put them; see "Comments" below
+//       Comment <slot>          feedback from the teacher: all the comments sent in one go
+//       Comment box.json        its description says where to send it; see "Feedback" below
 //
 // What only the app needs (is it reviewed, archived?) is kept in each folder's appProperties,
 // which nobody else can read. Ending a session lets anyone with the link read its folder, so
-// the teacher's page can fetch everything straight from Google without a sign-in.
+// the teacher's page can read it straight from Google without a sign-in.
+//
+// Without a sign-in, Google reliably gives lists and descriptions, but often refuses the contents
+// of files: it answers with a "Sorry..." page that scripts can't even read. So whatever the
+// teacher's page needs is in a description, videos can fall back on Drive's own player, and
+// the player signs in to read feedback.
 //
 // The drive.file permission only covers files this app made, so it can't see anything else.
 
@@ -121,9 +126,9 @@ async function list(q, fields, extra = {}, options = {}) {
 
 const has = (key, value) => `appProperties has { key='${key}' and value='${value}' }`;
 const toSnippet = (file) => ({ id: file.id, note: file.description ?? '', created: file.createdTime });
-// Comments are told apart by name, as a teacher's page can't see appProperties.
+// Feedback is told apart by name, as a teacher's page can't see appProperties.
 const SLOT = /^Comment (\w+-\d+)/;
-const toComment = (file) => ({ id: file.id, slot: file.name.match(SLOT)[1], created: file.createdTime });
+const toFeedback = (file) => ({ id: file.id, slot: file.name.match(SLOT)[1], created: file.createdTime, comments: null }); // null until it's read
 
 // --- The player's sessions ------------------------------------------------------------
 
@@ -143,13 +148,13 @@ export async function listSessions() {
     commentsUntil: file.appProperties.commentsUntil,
     archived: file.appProperties.archived === 'true',
     snippets: [],
-    comments: [],
+    feedback: [],
   }));
   const byId = new Map(sessions.map((session) => [session.id, session]));
   for (const file of files) {
     const session = byId.get(file.parents?.[0]);
     if (file.appProperties.encore === 'snippet') session?.snippets.push(toSnippet(file));
-    if (file.appProperties.encore === 'comment') session?.comments.push(toComment(file));
+    if (file.appProperties.encore === 'comment') session?.feedback.push(toFeedback(file));
     if (file.appProperties.encore === 'box' && session) session.box = file.id;
   }
   return sessions;
@@ -167,13 +172,13 @@ async function makeFolderInEncore(name, kind) {
 
 export async function createSession(name) {
   const folder = await makeFolderInEncore(name, 'session');
-  return { id: folder.id, name, created: folder.createdTime, key: folder.resourceKey, shared: false, archived: false, snippets: [], comments: [] };
+  return { id: folder.id, name, created: folder.createdTime, key: folder.resourceKey, shared: false, archived: false, snippets: [], feedback: [] };
 }
 
 /** Announce an upload. Gives the address to send it to, which works without a sign-in, for a week. */
-async function announce(type, details, id) {
-  const start = await request(`${UPLOAD}${id ? `/${id}` : ''}?uploadType=resumable&fields=id,name,description,createdTime`, {
-    method: id ? 'PATCH' : 'POST',
+async function announce(type, details) {
+  const start = await request(`${UPLOAD}?uploadType=resumable&fields=id,name,description,createdTime`, {
+    method: 'POST',
     headers: { 'X-Upload-Content-Type': type },
     json: { mimeType: type, ...details },
   });
@@ -207,9 +212,9 @@ export async function saveSnippet(session, { blob, note }, onProgress) {
   return toSnippet(await send(address, blob, type, onProgress));
 }
 
-/** End a session: anyone with the link can now read its folder, and leave comments in it. */
+/** End a session: anyone with the link can now read its folder, and send feedback to it. */
 export async function shareSession(session) {
-  await openComments(session);
+  await openFeedback(session);
   try {
     await request(`${FILES}/${session.id}/permissions`, { method: 'POST', json: { type: 'anyone', role: 'reader' } });
   } catch (error) {
@@ -229,102 +234,117 @@ export async function deleteSession(session) {
   await change(session.id, { trashed: true }).catch(ignoreGone);
 }
 
-/** A snippet's video, for the player's own eyes. */
+/** A snippet's video. Needs a sign-in. */
 export const readSnippet = async (id) => (await request(`${FILES}/${id}?alt=media`)).blob();
 
-// --- Comments ---------------------------------------------------------------------------
+// --- Feedback ---------------------------------------------------------------------------
 //
 // Google won't let somebody without an account add a file to a folder. But it does take an
 // upload that the folder's owner announced earlier, from anyone who knows its address. So
-// ending a session announces some empty uploads, the "slots", and lists their addresses in a
-// file in the shared folder, the comment box. The teacher's page puts each comment in a free
-// slot, and it lands in the player's Drive. Google keeps an address open for a week, so the
-// player can announce a new set.
+// ending a session announces some empty uploads, the "slots", and lists their addresses in the
+// description of a file in the shared folder, the comment box. The teacher's page puts all its
+// comments in one free slot, so they reach the player's Drive together or not at all. Google
+// keeps an address open for a week, so the player can announce a new set.
 //
-// A slot's name and type are fixed in advance, so what the comment is comes in the file: one
-// line of JSON ({ snippet, kind, text, type }) and then the sound or video.
+// A slot's name and type are fixed in advance, so what's in it comes in the file: one line of
+// JSON ({ comments: [{ snippet, kind, text, type, size }] }) and then the sounds and videos, in
+// the same order.
 
-const SLOTS = 20;
+const SLOTS = 10;
 const OPEN_FOR = 7 * 864e5 - 36e5; // Google's week, less an hour to be safe
-const COMMENT = 'application/x-encore-comment';
-const HEAD = 65536; // more than enough for that first line
+const FEEDBACK = 'application/x-encore-comment';
 
-/** Take comments for a week from now. */
-export async function openComments(session) {
+/** Take feedback for a week from now. */
+export async function openFeedback(session) {
   const batch = crypto.randomUUID().slice(0, 8);
   const until = new Date(Date.now() + OPEN_FOR).toISOString();
   const slots = await Promise.all(Array.from({ length: SLOTS }, async (_, i) => ({
     slot: `${batch}-${i + 1}`,
-    address: await announce(COMMENT, { name: `Comment ${batch}-${i + 1}`, parents: [session.id], appProperties: { encore: 'comment' } }),
+    address: await announce(FEEDBACK, { name: `Comment ${batch}-${i + 1}`, parents: [session.id], appProperties: { encore: 'comment' } }),
   })));
-  const type = 'application/json';
-  const details = session.box ? {} : { name: 'Comment box.json', parents: [session.id], appProperties: { encore: 'box' } };
-  const box = await send(await announce(type, details, session.box), new Blob([JSON.stringify({ until, slots })]), type);
+  const description = JSON.stringify({ until, slots });
+  const box = await (await request(`${FILES}${session.box ? `/${session.box}` : ''}?fields=id,description`, {
+    method: session.box ? 'PATCH' : 'POST',
+    json: { description, ...(!session.box && { name: 'Comment box.json', mimeType: 'application/json', parents: [session.id], appProperties: { encore: 'box' } }) },
+  })).json();
+  if (box.description !== description) throw new DriveError('failed', 'the comment box was cut short');
   await change(session.id, { appProperties: { commentsUntil: until } });
   Object.assign(session, { box: box.id, commentsUntil: until });
 }
 
-/** Leave a comment on a shared session: { snippet, kind, text, blob }. Needs no sign-in. */
-export async function leaveComment(session, { blob, ...about }, onProgress) {
-  const { comments } = await readShared(session); // somebody else may have used some slots
-  const used = new Set([...comments.map((comment) => comment.slot), ...session.tried]);
-  const free = Date.parse(session.until) > Date.now() && session.slots.find(({ slot }) => !used.has(slot));
+/** Send comments on a shared session, all in one go: [{ snippet, kind, text, blob }]. Needs no sign-in. */
+export async function sendFeedback(session, comments, onProgress) {
+  const { used, until, slots } = await readShared(session); // it may have changed since the page opened
+  const taken = new Set([...used, ...session.tried]);
+  const free = Date.parse(until) > Date.now() && slots.find(({ slot }) => !taken.has(slot));
   if (!free) throw new DriveError('closed');
   session.tried.push(free.slot); // if it breaks off halfway, the next try gets a fresh one
-  const head = { ...about, type: blob?.type.split(';')[0] ?? '' };
-  let file;
+  const about = comments.map(({ snippet, kind, text, blob }) => ({ snippet, kind, text, type: blob?.type.split(';')[0] ?? '', size: blob?.size ?? 0 }));
+  const file = new Blob([JSON.stringify({ comments: about }), '\n', ...comments.flatMap(({ blob }) => blob ?? [])]);
   try {
-    file = await send(free.address, new Blob([JSON.stringify(head), '\n', ...(blob ? [blob] : [])]), COMMENT, onProgress);
+    await send(free.address, file, FEEDBACK, onProgress);
   } catch (error) {
+    // Only the answer may have got lost. Sending it again would give the player everything twice.
+    if (await readShared(session).then((now) => now.used.includes(free.slot), () => false)) return;
     throw [404, 410].includes(error.status) ? new DriveError('closed') : error;
   }
-  return { ...toComment(file), ...head };
 }
 
-const readPart = async (id, range) => (await request(videoUrl(id), { anonymous: true, headers: { Range: `bytes=${range}` } }));
+/** Some of a file's bytes. `to` is the last one, or nothing for all the rest. Needs a sign-in. */
+async function readPart(id, from, to = '') {
+  const response = await request(`${FILES}/${id}?alt=media`, { headers: { Range: `bytes=${from}-${to}` } });
+  const blob = await response.blob();
+  return response.status === 206 ? blob : blob.slice(from, to === '' ? undefined : to + 1);
+}
 
-/** Find out what a comment is. Anyone could have left it, so nothing in it is taken on trust. */
-export async function readComment(comment) {
-  const bytes = new Uint8Array(await (await readPart(comment.id, `0-${HEAD - 1}`)).arrayBuffer());
-  const end = bytes.indexOf(10);
+/** The comments in some feedback. Anyone could have sent it, so nothing in it is taken on trust. */
+export async function readFeedback({ id }) {
+  let bytes, end, length = 65536;
+  do { // nearly always enough for that first line
+    bytes = new Uint8Array(await (await readPart(id, 0, length - 1)).arrayBuffer());
+    end = bytes.indexOf(10);
+    length *= 16;
+  } while (end < 0 && bytes.length === length / 16);
   let about = {};
   try { about = JSON.parse(new TextDecoder().decode(bytes.subarray(0, end))) ?? {}; } catch {}
-  const { snippet, kind, text, type } = about;
-  const isGood = kind === 'text' || (['audio', 'video'].includes(kind) && String(type).startsWith(`${kind}/`));
-  return { ...comment, snippet: String(snippet), kind: isGood ? kind : 'unknown', text: String(text ?? ''), type: String(type), start: end + 1 };
+  // In the first version each comment came by itself, and its sound or video was the rest of the file.
+  const all = Array.isArray(about.comments) ? about.comments : [about];
+  let start = end + 1;
+  return all.filter((one) => one && typeof one === 'object').map(({ snippet, kind, text, type, size }, i) => {
+    const comment = { id: `${id}/${i}`, file: id, snippet: String(snippet), kind, text: String(text ?? ''), type: String(type), start };
+    if (Number.isSafeInteger(size) && size >= 0) start = (comment.end = start + size);
+    return comment;
+  }).filter(({ kind, type }) => kind === 'text' || (['audio', 'video'].includes(kind) && type.startsWith(`${kind}/`)));
 }
 
 /** A comment's sound or video. */
-export async function readCommentMedia({ id, start, type }) {
-  const response = await readPart(id, `${start}-`);
-  const blob = await response.blob();
-  return new Blob([response.status === 206 ? blob : blob.slice(start)], { type });
+export async function readCommentMedia({ file, start, end, type }) {
+  return new Blob([await readPart(file, start, end && end - 1)], { type });
 }
 
 // --- The teacher's page: no sign-in ---------------------------------------------------------
 
+/** What anyone with the link can read. `used` are the slots that have feedback in them. */
 export async function readShared({ id, key }) {
   // A few kinds of link need Google's extra "resource key" as well as the id.
   const options = { anonymous: true, headers: key ? { 'X-Goog-Drive-Resource-Keys': `${id}/${key}` } : {} };
   const folder = await (await request(`${FILES}/${id}?${new URLSearchParams({ fields: 'id,name,createdTime,trashed', key: config.apiKey })}`, options)).json();
   if (folder.trashed) throw new DriveError('missing', 'in the bin');
   const files = await list(`'${id}' in parents and trashed=false`, 'id,name,description,mimeType,createdTime', { key: config.apiKey }, options);
+  const feedback = files.filter((file) => SLOT.test(file.name)).map(toFeedback);
+  let box = {};
+  try { box = JSON.parse(files.find((file) => file.name === 'Comment box.json').description); } catch {} // none, or from before descriptions were used
   return {
     id, key, name: folder.name, created: folder.createdTime,
     snippets: files.filter((file) => file.mimeType.startsWith('video/')).map(toSnippet),
-    comments: files.filter((file) => SLOT.test(file.name)).map(toComment),
-    box: files.find((file) => file.name === 'Comment box.json')?.id,
+    feedback, used: feedback.map(({ slot }) => slot),
+    until: box.until ?? 0, slots: box.slots ?? [],
   };
 }
 
-/** Where a shared session's comments can go: { until, slots }. */
-export async function readBox({ box }) {
-  if (!box) return { until: 0, slots: [] };
-  return (await request(videoUrl(box), { anonymous: true })).json();
-}
-
-/** Where a shared recording plays from, and its page in Google Drive if it won't. */
+/** Where a shared recording plays from, and Drive's own player and page for it, as Google doesn't always allow the first. */
 export const videoUrl = (id) => `${FILES}/${id}?alt=media&key=${encodeURIComponent(config.apiKey)}`;
+export const embedUrl = (id) => `https://drive.google.com/file/d/${id}/preview`;
 export const driveUrl = (id) => `https://drive.google.com/file/d/${id}/view`;
 
 export const linkUrl = ({ id, key }) => `${location.origin}${location.pathname}#/watch/${id}${key ? `/${key}` : ''}`;

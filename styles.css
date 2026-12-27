@@ -153,7 +153,7 @@ main {
 
 /* ───────── Recording and watching ───────── */
 .stage { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 9; max-block-size: 75dvh; border-radius: var(--radius-lg); background: var(--ebony); color: #f6eadb; }
-.stage video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.stage video, .stage iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; border: 0; }
 .mirrored { transform: scaleX(-1); }
 @media (max-width: 44rem) and (orientation: portrait) { #record .stage { aspect-ratio: auto; block-size: min(48dvh, 26rem); } }
 .stage-note { position: relative; display: grid; justify-items: center; gap: 1rem; max-inline-size: 26rem; padding: 1rem; text-align: center; }
@@ -206,8 +206,20 @@ main {
 #comment-recorder { display: grid; gap: 0.9rem; }
 #comment-recorder .stage { border-radius: var(--radius); }
 #comment-again { justify-self: center; }
-#comment-problem:empty, #comment-failed:empty { display: none; }
-#comment-failed { color: var(--danger); font-weight: 600; }
+#comment-problem:empty, #outbox p:empty { display: none; }
+#outbox-failed { color: var(--danger); font-weight: 600; }
+.comment-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.comment-foot .text-btn { margin-block: -0.5rem; }
+.comment.draft { border: 1px dashed var(--gut); background: none; }
+/* Stays in view while the teacher goes from snippet to snippet. */
+.outbox {
+  position: sticky; z-index: 2; inset-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem;
+  padding: 0.8rem 1rem 0.8rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35);
+}
+.outbox p { font-weight: 600; }
+.outbox .saving { flex: 1 1 100%; }
 .sound .play-btn { inline-size: 3.25rem; block-size: 3.25rem; background: var(--accent); color: var(--on-accent); }
 .sound .play-btn svg { inline-size: 1.7rem; block-size: 1.7rem; }
 .until { display: grid; justify-items: start; }

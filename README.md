@@ -1,6 +1,6 @@
 # Encore
 
-Record short videos of your violin practice, add a note to each, and send them to your teacher in one link. The teacher watches them and comments in writing, by voice or on video, without an account.
+Record short videos of your violin practice, add a note to each, and send them to your teacher in one link. The teacher watches them, comments in writing, by voice or on video, and sends all the feedback in one go, without an account.
 
 Live at <https://mco.dev/encore/>. It's a prototype.
 
@@ -11,18 +11,29 @@ Static HTML, CSS and JavaScript modules, with no build step and no server of its
 - `app.js`: the pages: the start page, one session, recording, and what the teacher sees.
 - `recorder.js`: the camera and microphone. It turns off the browser's sound clean-up, which is made for speech and spoils a violin.
 - `comment.js`: the window where the teacher writes or records a comment.
+- `feedback.js`: keeps the teacher's comments in the teacher's own browser, before and after they're sent.
 - `drive.js`: everything that talks to Google. Its first lines show how the files are laid out.
 - `languages/`: all the text, in English, French, Spanish and German. `i18n.js` puts it on the page. After changing any, run `node build/check-i18n.mjs`.
 - `sw.js`: a network-first service worker, so the app installs and opens offline.
 
-### Sharing and comments
+### Sharing and feedback
 
-Ending a session lets anyone with its link read its Drive folder. The teacher's page fetches it straight from Google with the API key in `config.js`.
+Ending a session lets anyone with its link read its Drive folder. The teacher's page reads it straight from Google with the API key in `config.js`.
 
-Google doesn't let somebody without an account add a file to a folder, but it does accept an upload that the owner announced earlier, from anyone who has its address. So ending a session announces 20 empty uploads and lists their addresses in the shared folder, in `Comment box.json`. Each comment uses one. This means:
+The teacher's comments stay in the teacher's browser until **Send feedback**, which sends them as one file: they all arrive, or none do.
 
-- **Anyone with the link can leave comments**, as well as watch.
-- Google keeps the addresses open for a week. After that, the player can press "Keep comments open for a week from now" on the session's page, which also makes room for another 20.
+Google doesn't let somebody without an account add a file to a folder, but it does accept an upload that the owner announced earlier, from anyone who has its address. So ending a session announces 10 empty uploads and lists their addresses in the description of `Comment box.json`, in the shared folder. Each time a teacher sends feedback, it uses one. This means:
+
+- **Anyone with the link can send feedback**, as well as watch.
+- Google keeps the addresses open for a week. After that, the player can press "Keep comments open for a week from now" on the session's page, which also makes room for another 10.
+
+### What Google blocks without a sign-in
+
+Reading a list or a description with an API key works. Downloading a file's contents (`alt=media`) with only a key often doesn't: Google answers with a "Sorry..." page meant for robots. It has no CORS header, so in the browser it looks like a lost connection. The other download addresses (`drive.usercontent.google.com`, `files.download`) are refused as well when a web page asks. So:
+
+- Everything the teacher's page needs, apart from the videos, is in a name or a description.
+- The teacher's page tries to play a video directly, and switches to Google Drive's embedded player when that's refused.
+- The player signs in to see feedback. Without a sign-in, Encore can only tell that there is some.
 
 ## Setting up the Google project
 

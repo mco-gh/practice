@@ -14,6 +14,9 @@ async function openApp(page, { at = '/' } = {}) {
 /**
  * Stands in for Google: its sign-in window and the player's Drive, kept in memory.
  * `google.trouble` makes things go wrong in one of the ways they can.
+ *
+ * As with the real one, a page can't download a file's contents without a sign-in. The real one
+ * refuses videos too, but only some of the time: 'blocked' does that.
  */
 async function fakeGoogle(page) {
   const google = { files: new Map(), trouble: '', signIns: 0 };
@@ -77,12 +80,13 @@ async function answerDrive(page, google) {
       file.public = method === 'POST';
       return reply({});
     }
+    const { data, ...details } = file ?? {};
     if (method === 'POST') return reply(add());
     if (method === 'PATCH') {
       if (!signedIn || !file) return refuse(signedIn ? 404 : 401, 'notFound');
       const { appProperties, ...changes } = request.postDataJSON();
       Object.assign(file, changes, { appProperties: { ...file.appProperties, ...appProperties } });
-      return reply({ id });
+      return reply({ ...details, ...changes });
     }
     // Reading: your own files, or with a key the ones that are shared.
     const readable = (one) => (signedIn || (url.searchParams.get('key') === 'practice' && isPublic(one)));
@@ -95,6 +99,8 @@ async function answerDrive(page, google) {
     }
     if (!file || !readable(file)) return refuse(404, 'notFound');
     if (url.searchParams.get('alt') === 'media') {
+      const sorry = !signedIn && (request.resourceType() !== 'media' || google.trouble === 'blocked');
+      if (sorry) return route.fulfill({ status: 403, contentType: 'text/html', body: 'Sorry...' }); // and no CORS headers
       const [, from, to] = request.headers().range?.match(/bytes=(\d+)-(\d*)/) ?? [];
       const part = from && file.data.subarray(Number(from), to ? Number(to) + 1 : undefined);
       const range = part && { 'content-range': `bytes ${from}-${Number(from) + part.length - 1}/${file.data.length}` };
@@ -142,6 +148,7 @@ async function openAsTeacher(browser, google, link, options) {
   const teacher = await (await browser.newContext(options)).newPage();
   teacher.askedToSignIn = false;
   await teacher.route('https://accounts.google.com/**', (route) => { teacher.askedToSignIn = true; return route.abort(); });
+  await teacher.route('https://drive.google.com/file/**', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: 'Google Drive’s own player' }));
   await answerDrive(teacher, google);
   await openApp(teacher, { at: link });
   return teacher;
