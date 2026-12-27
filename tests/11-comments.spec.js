@@ -10,7 +10,7 @@ test('a teacher’s text, audio and video comments reach the session, without si
   await saveSnippet(page, 2);
   const link = await endSession(page);
   await page.getByRole('link', { name: 'All sessions' }).click();
-  await expect(page.getByText('Waiting for review')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Your sessions' }).getByText('Waiting for review')).toBeVisible();
 
   const teacher = await openAsTeacher(browser, google, link);
   const about = (where, n) => where.getByRole('list', { name: `Comments on snippet ${n}` }).getByRole('listitem');
