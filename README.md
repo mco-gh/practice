@@ -1,0 +1,88 @@
+# Encore
+
+Record short videos of your violin practice, add a note to each, and send them to your teacher in one link. The teacher watches them and comments in writing, by voice or on video, without an account.
+
+Live at <https://mco.dev/encore/>. It's a prototype.
+
+## How it works
+
+Static HTML, CSS and JavaScript modules, with no build step and no server of its own. Everything is kept in the player's own Google Drive.
+
+- `app.js`: the pages: the start page, one session, recording, and what the teacher sees.
+- `recorder.js`: the camera and microphone. It turns off the browser's sound clean-up, which is made for speech and spoils a violin.
+- `comment.js`: the window where the teacher writes or records a comment.
+- `drive.js`: everything that talks to Google. Its first lines show how the files are laid out.
+- `languages/`: all the text, in English, French, Spanish and German. `i18n.js` puts it on the page. After changing any, run `node build/check-i18n.mjs`.
+- `sw.js`: a network-first service worker, so the app installs and opens offline.
+
+### Sharing and comments
+
+Ending a session lets anyone with its link read its Drive folder. The teacher's page fetches it straight from Google with the API key in `config.js`.
+
+Google doesn't let somebody without an account add a file to a folder, but it does accept an upload that the owner announced earlier, from anyone who has its address. So ending a session announces 20 empty uploads and lists their addresses in the shared folder, in `Comment box.json`. Each comment uses one. This means:
+
+- **Anyone with the link can leave comments**, as well as watch.
+- Google keeps the addresses open for a week. After that, the player can press "Keep comments open for a week from now" on the session's page, which also makes room for another 20.
+
+## Setting up the Google project
+
+Do this once. Until then Encore opens, but says that its connection to Google isn't set up yet. Each link opens the right page of the Google Cloud console. **On every page, check that the project menu at the top left says Encore**, because the console opens whichever project you used last.
+
+### Part 1: get it working for you
+
+1. **Create the project.** Open [New project](https://console.cloud.google.com/projectcreate), name it `Encore` and click **Create**. Encore doesn't need billing. If the form insists on a billing account, choose one, then remove it in [Billing projects](https://console.cloud.google.com/billing/projects) with **⋮ → Disable billing**.
+2. **Turn on the Drive API.** Open the [Google Drive API page](https://console.cloud.google.com/apis/library/drive.googleapis.com) and click **Enable**.
+3. **Describe the app to Google.**
+   1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and click **Get started**. App name: `Encore`. Support email: yours. Audience: **External**. Contact: your email. Agree to the policy and click **Create**.
+   2. Open [Audience](https://console.cloud.google.com/auth/audience). Under **Test users**, add the Google address of everyone who will record. Teachers don't need to be added.
+   3. Open [Data Access](https://console.cloud.google.com/auth/scopes), click **Add or remove scopes**, and add this one and no others. Click **Update**, then **Save**.
+
+      ```
+      https://www.googleapis.com/auth/drive.file
+      ```
+
+4. **Create the client ID.** Open [Clients](https://console.cloud.google.com/auth/clients) and click **Create client**. Type: **Web application**. Name: `Encore`. Under **Authorized JavaScript origins** add these two, with no slash at the end, and leave the redirect URIs empty.
+
+   ```
+   https://mco.dev
+   http://localhost:4174
+   ```
+
+   Click **Create**, and paste the client ID into `clientId` in `config.js`. Ignore the client secret, and never put it in this repo.
+5. **Create the API key.** Open [Credentials](https://console.cloud.google.com/apis/credentials) and choose **Create credentials → API key**. Name it `Encore`. Under the API restrictions, tick **Google Drive API** only. Under the application restrictions, choose **Websites** and add these two. Unlike the origins above, they end in `/*`.
+
+   ```
+   https://mco.dev/*
+   http://localhost:4174/*
+   ```
+
+   Click **Create**, and paste the key into `apiKey` in `config.js`.
+
+The client ID and API key aren't secrets: every visitor's browser sees them, and the restrictions limit where they work. Changes can take a few minutes to reach Google's servers. Push `config.js` and test it on mco.dev, signed in as one of the test users.
+
+### Part 2: open it to everyone
+
+1. Open [Branding](https://console.cloud.google.com/auth/branding) and fill in the home page (`https://mco.dev/encore/`), the privacy policy (`https://mco.dev/privacy/#encore`) and the authorized domain (`mco.dev`).
+2. Open [Audience](https://console.cloud.google.com/auth/audience) and click **Publish app**. Until you do, only your test users can record.
+3. Back in Branding, click **Verify branding**, so that Google's sign-in window shows the app's name.
+
+## Running locally
+
+Serve the folder above this one on port 4174, then open <http://localhost:4174/encore/>. Browsers only allow the camera on `localhost` and on https.
+
+```bash
+python3 -m http.server 4174 --directory ..
+```
+
+`npm test` runs the tests, which use a pretend camera and a pretend Google Drive.
+
+The icons are rendered from `icons/icon.svg` and `build/icons/full-bleed.svg` with `bash build/icons/render.sh`, and the link preview with `bash build/og/render.sh`.
+
+## License
+
+Code by Marc Cohen is licensed under the [Apache License 2.0](LICENSE). If you
+redistribute it or build on it, keep the [NOTICE](NOTICE) file with your copy, as the
+license requires. I'd also appreciate a credit in your README and on any website or app
+you make from it, such as: *Based on [Encore](https://github.com/mco-gh/encore) by Marc Cohen.*
+
+© 2026 Marc Cohen

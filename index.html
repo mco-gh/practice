@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="canonical" href="https://mco.dev/encore/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="title">Encore — play it for your teacher</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Encore">
+  <meta property="og:title" content="Encore — play it for your teacher">
+  <meta property="og:description" content="Record short videos of your violin practice, add a note to each, and send them to your teacher in one link. Everything stays in your own Google Drive.">
+  <meta property="og:url" content="https://mco.dev/encore/">
+  <meta property="og:image" content="https://mco.dev/encore/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Encore: Play it for your teacher.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Record short videos of your violin practice, add a note to each, and send them to your teacher in one link. Everything stays in your own Google Drive.">
+  <meta name="color-scheme" content="light">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('encore:scheme') ?? 'light'; } catch {}
+  </script>
+  <script>
+    // In another language, keep the English text out of sight until i18n.js has replaced it.
+    try { if (!/^"?en/i.test(new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('encore:lang') ?? navigator.language)) document.documentElement.classList.add('translating'); } catch {}
+  </script>
+  <meta name="theme-color" content="#f8f1e4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17100c" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Encore">
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));</script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="brand" href="./">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8.5" class="logo-back"/><path d="M19.6 6.2c-3.400-1.2-5.400 1.300-4.900 4.5l1.900 10.400c.6 3.300-1.400 5.800-4.6 4.6" class="logo-f"/><circle cx="19.6" cy="7.8" r="1.9" class="logo-dot"/><circle cx="12" cy="24.2" r="1.9" class="logo-dot"/><path d="M12.7 16.6l6-1.2" class="logo-nick"/></svg>
+        <span translate="no">Encore</span>
+        <span class="proto-tag" data-i18n="prototype">Prototype</span>
+      </a>
+      <p class="credit"><span data-i18n-link="credit">Made with ❤️ by <a href="https://mco.dev/about" translate="no">Marc</a></span><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span data-i18n="nav.apps">All apps</span></a><a class="apps-link" href="https://mco.dev/privacy/#encore" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg><span data-i18n="nav.privacy">Privacy</span></a></span></p>
+    </div>
+    <div class="header-actions">
+      <a data-i18n-label="nav.source" data-i18n-title="nav.source" class="icon-btn" href="https://github.com/mco-gh/encore" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.09-2.52 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.6-.97 2.6-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.66-2.23 4.46-4.35 4.7.34.29.65.87.65 1.76v2.6c0 .26.17.56.66.46A9.5 9.5 0 0 0 12 2.5z"/></svg>
+      </a>
+      <button data-i18n-label="settings" class="icon-btn" type="button" command="show-modal" commandfor="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- The start page: what Encore is, and the player's sessions -->
+    <div class="view" id="home" hidden>
+      <section class="hero">
+        <div class="hero-text">
+          <h1 data-i18n="hero" tabindex="-1">Play it for your teacher</h1>
+          <p class="tagline" data-i18n="hero.sub">Record short videos of your violin practice, say what you’d like help with, and send them all to your teacher in one link.</p>
+          <button type="button" class="primary-btn" id="start"></button>
+        </div>
+        <div class="hero-art"><svg class="violin" viewBox="0 0 200 540" aria-hidden="true">
+        <defs>
+          <radialGradient id="varnish" cx="0.42" cy="0.45" r="0.72"><stop offset="0" stop-color="#e58a35"/><stop offset="0.55" stop-color="#b9521b"/><stop offset="1" stop-color="#6d2710"/></radialGradient>
+          <linearGradient id="ebony" x1="0" x2="1"><stop offset="0" stop-color="#3b2d27"/><stop offset="0.5" stop-color="#1d1512"/><stop offset="1" stop-color="#0f0a08"/></linearGradient>
+        </defs>
+        <g stroke="none">
+          <g fill="#2a1b14"><rect x="66" y="52" width="24" height="7" rx="3.5"/><rect x="66" y="84" width="24" height="7" rx="3.5"/><rect x="110" y="66" width="24" height="7" rx="3.5"/><rect x="110" y="98" width="24" height="7" rx="3.5"/><ellipse cx="64" cy="55.5" rx="6" ry="8"/><ellipse cx="64" cy="87.5" rx="6" ry="8"/><ellipse cx="136" cy="69.5" rx="6" ry="8"/><ellipse cx="136" cy="101.5" rx="6" ry="8"/></g>
+          <path d="M90 42H110L112 122H88Z" fill="#8a3a14"/>
+          <circle cx="100" cy="28" r="18" fill="#8a3a14"/>
+          <path d="M100 28m0-3a3 3 0 1 1-3 3a7 7 0 1 1 7 7a11 11 0 1 1 9-13" fill="none" stroke="#e9a45c" stroke-width="2"/>
+          <path d="M100 232C122 226 158 234 163 268C166 290 160 302 147 310L156 317C136 330 136 362 160 380L150 385C170 396 184 418 184 446C184 494 148 520 100 520C52 520 16 494 16 446C16 418 30 396 50 385L40 380C64 362 64 330 44 317L53 310C40 302 34 290 37 268C42 234 78 226 100 232Z" fill="url(#varnish)" stroke="#54200d" stroke-width="3"/>
+          <path d="M100 232C122 226 158 234 163 268C166 290 160 302 147 310L156 317C136 330 136 362 160 380L150 385C170 396 184 418 184 446C184 494 148 520 100 520C52 520 16 494 16 446C16 418 30 396 50 385L40 380C64 362 64 330 44 317L53 310C40 302 34 290 37 268C42 234 78 226 100 232Z" fill="none" stroke="#3a150a" stroke-opacity="0.5" stroke-width="1.6" transform="translate(100 376) scale(0.93 0.945) translate(-100 -376)"/>
+          <g fill="none" stroke="#1f0d07" stroke-width="4.5" stroke-linecap="round"><path d="M124 338C134 332 138 344 135 358C132 374 136 392 148 386"/><circle cx="125" cy="341" r="3.4"/><circle cx="147" cy="384" r="4"/><path d="M76 338C66 332 62 344 65 358C68 374 64 392 52 386"/><circle cx="75" cy="341" r="3.4"/><circle cx="53" cy="384" r="4"/></g>
+          <path d="M91 118H109L114 336H86Z" fill="url(#ebony)"/>
+          <path d="M88 116H112V122H88Z" fill="#f3e3c4"/>
+          <path d="M86 418C86 412 114 412 114 418L108 498C106 506 94 506 92 498Z" fill="url(#ebony)"/>
+          <path d="M80 372C90 364 110 364 120 372L118 378H82Z" fill="#e8c48e" stroke="#7a4a20" stroke-width="1"/>
+        </g>
+        <g class="gut" fill="none" stroke="#f1e6d0" stroke-width="1.3"><path d="M94 120L88.5 367L93 416"/><path d="M98 120L96 365.5L98 416"/><path d="M102 120L104 365.5L102 416"/><path d="M106 120L111.5 367L107 416"/></g>
+      </svg></div>
+      </section>
+
+      <section class="sessions" id="sessions" aria-labelledby="sessions-title" hidden>
+        <div class="row">
+          <h2 id="sessions-title" data-i18n="sessions">Your sessions</h2>
+          <button type="button" class="text-btn" id="refresh" data-i18n="refresh">Update from Google Drive</button>
+        </div>
+        <ul class="cards" id="session-list" aria-labelledby="sessions-title"></ul>
+        <p class="empty" id="no-sessions" data-i18n="sessions.none">Nothing here yet. Start a session and record your first snippet.</p>
+        <details id="archived" hidden>
+          <summary id="archived-title"></summary>
+          <ul class="cards" id="archived-list" aria-labelledby="archived-title"></ul>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="how-title">
+        <h2 id="how-title" data-i18n="how">How it works</h2>
+        <ol class="steps">
+          <li><h3 data-i18n="how.1">Start a session</h3><p data-i18n="how.1.text">One for each practice, or for each piece you’re working on.</p></li>
+          <li><h3 data-i18n="how.2">Record snippets</h3><p data-i18n="how.2.text">Film a few bars or a whole piece and write a note to go with it. Save it, or discard it and play it again.</p></li>
+          <li><h3 data-i18n="how.3">Send the link</h3><p data-i18n="how.3.text">End the session to get a link. Your teacher can watch on any phone or computer, without an account.</p></li>
+          <li><h3 data-i18n="how.4">Get comments back</h3><p data-i18n="how.4.text">Your teacher can comment in writing, by voice or on video, with no account needed. The comments appear in your session, which then counts as reviewed.</p></li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="setup-title">
+        <h2 id="setup-title" data-i18n="setup">Setting up Google Drive</h2>
+        <p data-i18n="setup.intro">Your recordings are kept in your own Google Drive, so you need a Google account. Your teacher doesn’t. Setting it up takes a minute:</p>
+        <ol class="steps">
+          <li><h3 data-i18n="setup.1">Connect</h3><p data-i18n="setup.1.text">Press “Connect Google Drive” at the top of this page and choose your Google account.</p></li>
+          <li><h3 data-i18n="setup.2">Allow access</h3><p data-i18n="setup.2.text">Google asks if Encore may use the files it creates in your Drive. Tick the box if there is one, then continue.</p></li>
+          <li><h3 data-i18n="setup.3">Play</h3><p data-i18n="setup.3.text">Encore makes a folder called “Encore” in your Drive and saves each session there.</p></li>
+        </ol>
+        <ul class="facts">
+          <li data-i18n="setup.private">Encore can only see the files it made, and nothing else in your Drive.</li>
+          <li data-i18n="setup.link">Only you can watch a session until you end it. After that, anyone who has the link can watch it and leave comments.</li>
+          <li data-i18n="setup.size">A minute of video takes up about 20 MB of your Google storage.</li>
+          <li data-i18n="setup.again">Google asks you to confirm your account again from time to time. Your sessions stay where they are.</li>
+          <li data-i18n-link="setup.remove">To take back the permission, go to <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener" data-i18n="setup.connections">your Google account’s connections</a>.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Recording -->
+    <div class="view" id="record" hidden>
+      <a class="back" id="record-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span data-i18n="back.session">Back to the session</span></a>
+      <h1 id="record-title" tabindex="-1"></h1>
+      <p class="muted" id="record-count"></p>
+
+      <div id="studio">
+        <div class="stage">
+          <video id="live" muted playsinline autoplay data-i18n-label="live" aria-label="Your camera"></video>
+          <video id="take" playsinline controls hidden data-i18n-label="take" aria-label="Your recording"></video>
+          <p class="clock" id="clock" role="timer" hidden></p>
+          <button type="button" class="icon-btn" id="switch" data-i18n-label="switch" data-i18n-title="switch" aria-label="Switch camera" title="Switch camera" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.5 7.5 0 0 1 13.5-1.5M19 4v4h-4M19 15a7.5 7.5 0 0 1-13.5 1.5M5 20v-4h4"/></svg>
+          </button>
+          <div class="stage-note" id="camera-off" hidden>
+            <p id="camera-problem" role="alert"></p>
+            <button type="button" class="soft-btn" id="camera-retry" data-i18n="camera.retry">Turn on the camera</button>
+          </div>
+        </div>
+        <div class="strings" id="strings">
+          <svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/><path/></svg>
+          <p class="muted" data-i18n="strings">The strings move when your microphone hears you.</p>
+        </div>
+
+        <div class="controls" id="controls-ready">
+          <button type="button" class="record-btn" id="rec"><i aria-hidden="true"></i><span id="rec-label"></span></button>
+        </div>
+        <label class="note" for="note"><span data-i18n="note">Note for your teacher</span>
+          <textarea id="note" rows="3" maxlength="5000" data-i18n-placeholder="note.placeholder" placeholder="Bars 12 to 20. Is my shifting in tune?"></textarea></label>
+        <div class="controls" id="controls-take" hidden>
+          <button type="button" class="soft-btn" id="discard" data-i18n="discard">Discard</button>
+          <button type="button" class="primary-btn" id="save" data-i18n="save">Save</button>
+        </div>
+        <div class="saving" id="saving" hidden>
+          <label for="progress" data-i18n="saving">Saving to your Google Drive…</label>
+          <progress id="progress" max="1"></progress>
+        </div>
+      </div>
+
+      <section class="panel saved" id="saved" hidden>
+        <h2 id="saved-title" tabindex="-1"></h2>
+        <p data-i18n="saved.text">Record another one, or end the session to get the link for your teacher.</p>
+        <div class="controls"><button type="button" class="primary-btn" id="another" data-i18n="another">Record another snippet</button></div>
+      </section>
+      <div class="controls" id="record-end" hidden>
+        <button type="button" class="soft-btn end-btn" data-i18n="end">End session and get the link</button>
+      </div>
+    </div>
+
+    <!-- One session, as the player sees it -->
+    <div class="view" id="session" hidden>
+      <a class="back" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span data-i18n="back.home">All sessions</span></a>
+      <div class="row"><h1 id="session-title" tabindex="-1"></h1><span class="status" id="session-status"></span></div>
+      <p class="muted" id="session-facts"></p>
+
+      <section class="panel share" id="share" hidden>
+        <h2 data-i18n="share">The link for your teacher</h2>
+        <p data-i18n="share.text">Send this to your teacher. Anyone who has it can watch the session, and leave comments on it.</p>
+        <input type="text" id="link" readonly data-i18n-label="share.link" aria-label="Link to this session">
+        <div class="controls">
+          <button type="button" class="primary-btn" id="copy" data-i18n="copy">Copy link</button>
+          <button type="button" class="soft-btn" id="send" data-i18n="send" hidden>Share…</button>
+          <span id="copied" role="status"></span>
+        </div>
+        <div class="until"><p class="muted" id="until"></p><button type="button" class="text-btn" id="extend" data-i18n="extend">Keep comments open for a week from now</button></div>
+      </section>
+
+      <ol class="snippets" id="snippets"></ol>
+      <p class="empty" id="no-snippets" data-i18n="snippets.none">No snippets yet.</p>
+
+      <div class="controls" id="session-open">
+        <a class="primary-btn" id="add" data-i18n="record">Record a snippet</a>
+        <button type="button" class="soft-btn end-btn" id="session-end" data-i18n="end">End session and get the link</button>
+      </div>
+      <div class="controls">
+        <button type="button" class="primary-btn" id="reviewed"></button>
+        <button type="button" class="soft-btn" id="archive"></button>
+        <button type="button" class="soft-btn danger" id="delete" data-i18n="delete">Delete</button>
+      </div>
+    </div>
+
+    <!-- What the teacher sees -->
+    <div class="view" id="watch" hidden>
+      <p class="eyebrow" data-i18n="watch">A practice session to review</p>
+      <h1 id="watch-title" tabindex="-1"></h1>
+      <p class="muted" id="watch-facts"></p>
+      <p class="empty" id="watch-problem" role="status"></p>
+      <p class="muted" id="watch-hint" hidden></p>
+      <ol class="snippets" id="watch-snippets"></ol>
+    </div>
+
+    <footer class="copyright" translate="no">© 2026 Marc Cohen</footer>
+  </main>
+
+  <div class="problem" id="problem" role="alert" hidden><p></p><button type="button" class="text-btn" data-i18n="close">Close</button></div>
+
+  <dialog id="new-session" aria-labelledby="new-title" closedby="any">
+    <form id="new-form">
+      <header class="dialog-head"><h2 id="new-title" data-i18n="new">New session</h2></header>
+      <div class="dialog-body">
+        <label class="note" for="name"><span data-i18n="new.name">Name</span>
+          <input type="text" id="name" required maxlength="120" autocomplete="off" autofocus></label>
+        <p class="help" data-i18n="new.help">Your teacher sees this name. The piece you’re practising works well.</p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="soft-btn" data-close data-i18n="cancel">Cancel</button>
+        <button class="primary-btn" data-i18n="new.start">Start session</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="comment" aria-labelledby="comment-title" closedby="none">
+    <header class="dialog-head"><h2 id="comment-title"></h2></header>
+    <div class="dialog-body">
+      <div id="comment-recorder">
+        <div class="stage" id="comment-stage">
+          <video id="comment-live" muted playsinline autoplay data-i18n-label="live" aria-label="Your camera"></video>
+        </div>
+        <div id="comment-take" hidden></div>
+        <div class="strings" id="comment-strings">
+          <svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/><path/></svg>
+        </div>
+        <p id="comment-problem" role="alert"></p>
+        <div class="controls" id="comment-controls">
+          <button type="button" class="record-btn" id="comment-rec"><i aria-hidden="true"></i><span id="comment-rec-label"></span><span id="comment-clock" role="timer" hidden></span></button>
+        </div>
+        <button type="button" class="text-btn" id="comment-again" data-i18n="comment.again">Record it again</button>
+      </div>
+      <label class="note" for="comment-text" id="comment-writer"><span data-i18n="comment">Comment</span>
+        <textarea id="comment-text" rows="5" maxlength="5000"></textarea></label>
+      <div class="saving" id="comment-sending" hidden>
+        <label for="comment-progress" data-i18n="sending">Sending your comment…</label>
+        <progress id="comment-progress" max="1"></progress>
+      </div>
+      <p id="comment-failed" role="alert"></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="soft-btn" id="comment-cancel" data-i18n="cancel">Cancel</button>
+      <button type="button" class="primary-btn" id="comment-send" data-i18n="comment.send">Send comment</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-delete" aria-labelledby="delete-title" closedby="any">
+    <form method="dialog">
+      <header class="dialog-head"><h2 id="delete-title"></h2></header>
+      <div class="dialog-body"><p data-i18n="delete.text">Its link stops working, and its recordings move to the bin in your Google Drive. You can restore them from there for 30 days.</p></div>
+      <div class="dialog-foot">
+        <button class="soft-btn" value="" autofocus data-i18n="cancel">Cancel</button>
+        <button class="primary-btn danger" value="delete" data-i18n="delete.yes">Delete session</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title" closedby="any">
+    <header class="dialog-head"><h2 data-i18n="settings" id="settings-title">Settings</h2></header>
+    <div class="dialog-body">
+      <div class="lang-row">
+        <label for="lang" data-i18n="language">Language</label>
+        <select id="lang"></select>
+      </div>
+      <fieldset class="field">
+        <legend data-i18n="scheme">Appearance</legend>
+        <div class="segmented" id="scheme">
+          <label><input type="radio" name="scheme" value="light dark"><span data-i18n="scheme.system">System</span></label>
+          <label><input type="radio" name="scheme" value="light"><span data-i18n="scheme.light">Light</span></label>
+          <label><input type="radio" name="scheme" value="dark"><span data-i18n="scheme.dark">Dark</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field" id="account" hidden>
+        <legend translate="no">Google Drive</legend>
+        <p class="help" data-i18n="signout.help">Signing out clears the list of sessions from this device. Everything stays in your Drive, and comes back when you connect again.</p>
+        <div class="btn-row"><button type="button" class="soft-btn" id="signout" data-i18n="signout">Sign out</button></div>
+      </fieldset>
+      <button data-i18n="install" type="button" class="soft-btn" id="install" hidden>Install app</button>
+      <p class="help" id="install-tip" hidden><span data-i18n="install.tip1">To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span data-i18n="install.tip2">, then “Add to Home Screen”.</span></p>
+    </div>
+    <form method="dialog" class="dialog-foot"><button data-i18n="done" class="primary-btn">Done</button></form>
+  </dialog>
+
+  <noscript><p data-i18n="noscript" class="empty">Encore needs JavaScript to record.</p></noscript>
+</body>
+</html>
