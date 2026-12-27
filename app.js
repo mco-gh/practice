@@ -35,8 +35,9 @@ function keep() {
 }
 const update = (session, changes) => { Object.assign(session, changes); keep(); render(); };
 
-// Feedback from the teacher counts as a review, unless the player says otherwise.
-const isReviewed = (session) => session.reviewed ?? session.feedback.length > 0;
+// Feedback from the teacher counts as a review. The player can also say it's reviewed, or put it
+// back to waiting: then only feedback that comes after that counts.
+const isReviewed = (session) => session.reviewed || session.feedback.length > (session.answered ?? 0);
 const commentsOf = (session) => session.feedback.flatMap(({ comments }) => comments ?? []);
 const unread = (session) => session.feedback.filter(({ comments }) => !comments);
 const statusOf = (session) => (isReviewed(session) ? 'reviewed' : session.shared ? 'waiting' : 'open');
@@ -218,7 +219,7 @@ $('new-form').addEventListener('submit', (event) => {
 });
 
 const archive = (session) => withDrive(async () => {
-  await drive.markSession(session, 'archived', !session.archived);
+  await drive.markSession(session, { archived: !session.archived });
   update(session, { archived: !session.archived });
 });
 
@@ -361,8 +362,9 @@ $('reviewed').addEventListener('click', () => {
   const session = find(page.id);
   withDrive(async () => {
     const reviewed = !isReviewed(session);
-    await drive.markSession(session, 'reviewed', reviewed);
-    update(session, { reviewed });
+    const changes = { reviewed, ...(!reviewed && { answered: session.feedback.length }) };
+    await drive.markSession(session, changes);
+    update(session, changes);
   });
 });
 $('archive').addEventListener('click', () => archive(find(page.id)));

@@ -144,7 +144,8 @@ export async function listSessions() {
     created: file.createdTime,
     key: file.resourceKey,
     shared: file.appProperties.shared === 'true',
-    reviewed: { true: true, false: false }[file.appProperties.reviewed], // undefined until somebody says
+    reviewed: file.appProperties.reviewed === 'true', // the player said so
+    answered: Number(file.appProperties.answered ?? 0), // how much feedback had come when they asked for more
     commentsUntil: file.appProperties.commentsUntil,
     archived: file.appProperties.archived === 'true',
     snippets: [],
@@ -224,8 +225,8 @@ export async function shareSession(session) {
   await change(session.id, { appProperties: { shared: 'true' } });
 }
 
-/** Set `reviewed` or `archived`. */
-export const markSession = (session, key, value) => change(session.id, { appProperties: { [key]: String(value) } });
+/** Set `reviewed`, `answered` or `archived`. */
+export const markSession = (session, changes) => change(session.id, { appProperties: Object.fromEntries(Object.entries(changes).map(([key, value]) => [key, String(value)])) });
 
 /** Stop the link working and move the folder to Drive's bin, where it can be restored for 30 days. */
 export async function deleteSession(session) {
