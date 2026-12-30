@@ -1,7 +1,7 @@
 {
-  "id": "/encore/",
-  "name": "Encore",
-  "short_name": "Encore",
+  "id": "/practice/",
+  "name": "Practice",
+  "short_name": "Practice",
   "description": "Record short videos of your violin practice and send them to your teacher in one link.",
   "lang": "en",
   "start_url": "./",

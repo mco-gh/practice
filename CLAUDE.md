@@ -1,7 +1,7 @@
-# Encore
+# Practice
 
 Static web app: no build step, no runtime dependencies. See README.md for the layout.
-Everything committed here is public at https://mco.dev/encore/, including this file and the tests.
+Everything committed here is public at https://mco.dev/practice/, including this file and the tests.
 
 ## Tests
 

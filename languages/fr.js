@@ -23,8 +23,8 @@ export default {
     'language': 'Langue',
 
     // Start page
-    'title': 'Encore — jouez pour votre professeur',
-    'noscript': 'Encore a besoin de JavaScript pour enregistrer.',
+    'title': 'Practice — jouez pour votre professeur',
+    'noscript': 'Practice a besoin de JavaScript pour enregistrer.',
     'hero': 'Jouez pour votre professeur',
     'hero.sub': 'Filmez de courts extraits de votre travail au violon, dites ce qui vous pose problème et envoyez le tout à votre professeur avec un seul lien.',
     'connect': 'Connecter Google Drive',
@@ -58,10 +58,10 @@ export default {
     'setup.1': 'Connectez-vous',
     'setup.1.text': 'Appuyez sur « Connecter Google Drive » en haut de cette page et choisissez votre compte Google.',
     'setup.2': 'Autorisez l’accès',
-    'setup.2.text': 'Google demande si Encore peut utiliser les fichiers qu’il crée dans votre Drive. Cochez la case s’il y en a une, puis continuez.',
+    'setup.2.text': 'Google demande si Practice peut utiliser les fichiers qu’il crée dans votre Drive. Cochez la case s’il y en a une, puis continuez.',
     'setup.3': 'Jouez',
-    'setup.3.text': 'Encore crée un dossier « Encore » dans votre Drive et y enregistre chaque séance.',
-    'setup.private': 'Encore ne voit que les fichiers qu’il a créés, et rien d’autre dans votre Drive.',
+    'setup.3.text': 'Practice crée un dossier « Practice » dans votre Drive et y enregistre chaque séance.',
+    'setup.private': 'Practice ne voit que les fichiers qu’il a créés, et rien d’autre dans votre Drive.',
     'setup.link': 'Personne d’autre que vous ne peut regarder une séance tant qu’elle n’est pas terminée. Ensuite, toute personne qui a le lien peut la voir et la commenter.',
     'setup.size': 'Une minute de vidéo occupe environ 20 Mo de votre espace Google.',
     'setup.again': 'Google vous redemande de temps en temps de confirmer votre compte. Vos séances ne bougent pas.',
@@ -97,7 +97,7 @@ export default {
     'end': 'Terminer la séance et obtenir le lien',
     'leave': 'Cet enregistrement n’est pas sauvegardé. Quitter et le perdre ?',
     'camera.retry': 'Activer la caméra',
-    'camera.denied': 'Encore a besoin de votre caméra et de votre micro. Autorisez-les pour ce site dans votre navigateur, puis réessayez.',
+    'camera.denied': 'Practice a besoin de votre caméra et de votre micro. Autorisez-les pour ce site dans votre navigateur, puis réessayez.',
     'camera.none': 'Aucune caméra avec micro trouvée. Branchez-les, puis réessayez.',
     'camera.busy': 'La caméra ou le micro ne répond plus. Fermez les autres applis qui les utilisent peut-être, puis réessayez.',
     'camera.unsupported': 'Ce navigateur ne peut pas enregistrer de vidéo. Essayez une version récente de Chrome, Safari, Edge ou Firefox.',
@@ -160,15 +160,15 @@ export default {
     'until': 'Votre professeur peut commenter jusqu’au {date}.',
     'until.over': 'Les commentaires sont fermés, mais la séance peut toujours être regardée.',
     'extend': 'Laisser les commentaires ouverts encore une semaine',
-    'error.closed': 'Cette séance n’accepte pas de commentaires pour le moment. Demandez à votre élève de l’ouvrir dans Encore et de prolonger les commentaires d’une semaine.',
+    'error.closed': 'Cette séance n’accepte pas de commentaires pour le moment. Demandez à votre élève de l’ouvrir dans Practice et de prolonger les commentaires d’une semaine.',
 
     // Settings
     'signout': 'Se déconnecter',
     'signout.help': 'La déconnexion efface la liste des séances de cet appareil. Tout reste dans votre Drive et revient quand vous vous reconnectez.',
 
     // When Google Drive says no
-    'error.setup': 'La connexion d’Encore à Google n’est pas encore configurée.',
-    'error.permission': 'Google n’a pas donné l’autorisation à Encore, donc rien n’a changé. Réessayez et autorisez l’accès quand Google le demande.',
+    'error.setup': 'La connexion de Practice à Google n’est pas encore configurée.',
+    'error.permission': 'Google n’a pas donné l’autorisation à Practice, donc rien n’a changé. Réessayez et autorisez l’accès quand Google le demande.',
     'error.popup': 'Votre navigateur a bloqué la fenêtre de connexion de Google. Autorisez les fenêtres pop-up pour ce site, puis réessayez.',
     'error.network': 'Impossible de joindre Google. Vérifiez votre connexion, puis réessayez.',
     'error.expired': 'Google vous demande de vous reconnecter. Réessayez.',

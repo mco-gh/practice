@@ -23,8 +23,8 @@ export default {
     'language': 'Language',
 
     // Start page
-    'title': 'Encore — play it for your teacher',
-    'noscript': 'Encore needs JavaScript to record.',
+    'title': 'Practice — play it for your teacher',
+    'noscript': 'Practice needs JavaScript to record.',
     'hero': 'Play it for your teacher',
     'hero.sub': 'Record short videos of your violin practice, say what you’d like help with, and send them all to your teacher in one link.',
     'connect': 'Connect Google Drive',
@@ -58,10 +58,10 @@ export default {
     'setup.1': 'Connect',
     'setup.1.text': 'Press “Connect Google Drive” at the top of this page and choose your Google account.',
     'setup.2': 'Allow access',
-    'setup.2.text': 'Google asks if Encore may use the files it creates in your Drive. Tick the box if there is one, then continue.',
+    'setup.2.text': 'Google asks if Practice may use the files it creates in your Drive. Tick the box if there is one, then continue.',
     'setup.3': 'Play',
-    'setup.3.text': 'Encore makes a folder called “Encore” in your Drive and saves each session there.',
-    'setup.private': 'Encore can only see the files it made, and nothing else in your Drive.',
+    'setup.3.text': 'Practice makes a folder called “Practice” in your Drive and saves each session there.',
+    'setup.private': 'Practice can only see the files it made, and nothing else in your Drive.',
     'setup.link': 'Only you can watch a session until you end it. After that, anyone who has the link can watch it and leave comments.',
     'setup.size': 'A minute of video takes up about 20 MB of your Google storage.',
     'setup.again': 'Google asks you to confirm your account again from time to time. Your sessions stay where they are.',
@@ -97,7 +97,7 @@ export default {
     'end': 'End session and get the link',
     'leave': 'This recording isn’t saved. Leave and lose it?',
     'camera.retry': 'Turn on the camera',
-    'camera.denied': 'Encore needs your camera and microphone. Allow them for this site in your browser, then try again.',
+    'camera.denied': 'Practice needs your camera and microphone. Allow them for this site in your browser, then try again.',
     'camera.none': 'No camera and microphone found. Plug them in, then try again.',
     'camera.busy': 'The camera or microphone stopped working. Close other apps that may be using it, then try again.',
     'camera.unsupported': 'This browser can’t record video. Try an up-to-date Chrome, Safari, Edge or Firefox.',
@@ -160,15 +160,15 @@ export default {
     'until': 'Your teacher can comment until {date}.',
     'until.over': 'Comments are closed, but the session can still be watched.',
     'extend': 'Keep comments open for a week from now',
-    'error.closed': 'This session isn’t taking comments at the moment. Ask your student to open it in Encore and keep comments open for another week.',
+    'error.closed': 'This session isn’t taking comments at the moment. Ask your student to open it in Practice and keep comments open for another week.',
 
     // Settings
     'signout': 'Sign out',
     'signout.help': 'Signing out clears the list of sessions from this device. Everything stays in your Drive, and comes back when you connect again.',
 
     // When Google Drive says no
-    'error.setup': 'Encore’s connection to Google isn’t set up yet.',
-    'error.permission': 'Google didn’t give Encore permission, so nothing was changed. Try again, and allow access when Google asks.',
+    'error.setup': 'Practice’s connection to Google isn’t set up yet.',
+    'error.permission': 'Google didn’t give Practice permission, so nothing was changed. Try again, and allow access when Google asks.',
     'error.popup': 'Your browser blocked Google’s sign-in window. Allow pop-ups for this site, then try again.',
     'error.network': 'Couldn’t reach Google. Check your connection, then try again.',
     'error.expired': 'Google needs you to sign in again. Try that once more.',

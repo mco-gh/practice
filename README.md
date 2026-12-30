@@ -1,8 +1,8 @@
-# Encore
+# Practice
 
 Record short videos of your violin practice, add a note to each, and send them to your teacher in one link. The teacher watches them, comments in writing, by voice or on video, and sends all the feedback in one go, without an account.
 
-Live at <https://mco.dev/encore/>. It's a prototype.
+Live at <https://mco.dev/practice/>. It's a prototype.
 
 ## How it works
 
@@ -33,18 +33,18 @@ Reading a list or a description with an API key works. Downloading a file's cont
 
 - Everything the teacher's page needs, apart from the videos, is in a name or a description.
 - The teacher's page tries to play a video directly, and switches to Google Drive's embedded player when that's refused.
-- The player signs in to see feedback. Without a sign-in, Encore can only tell that there is some.
+- The player signs in to see feedback. Without a sign-in, Practice can only tell that there is some.
 
 ## Setting up the Google project
 
-Do this once. Until then Encore opens, but says that its connection to Google isn't set up yet. Each link opens the right page of the Google Cloud console. **On every page, check that the project menu at the top left says Encore**, because the console opens whichever project you used last.
+Do this once. The app used to be called Encore, so its Google project, client ID and API key still are. Until then Practice opens, but says that its connection to Google isn't set up yet. Each link opens the right page of the Google Cloud console. **On every page, check that the project menu at the top left says Encore**, because the console opens whichever project you used last.
 
 ### Part 1: get it working for you
 
-1. **Create the project.** Open [New project](https://console.cloud.google.com/projectcreate), name it `Encore` and click **Create**. Encore doesn't need billing. If the form insists on a billing account, choose one, then remove it in [Billing projects](https://console.cloud.google.com/billing/projects) with **⋮ → Disable billing**.
+1. **Create the project.** Open [New project](https://console.cloud.google.com/projectcreate), name it `Encore` and click **Create**. Practice doesn't need billing. If the form insists on a billing account, choose one, then remove it in [Billing projects](https://console.cloud.google.com/billing/projects) with **⋮ → Disable billing**.
 2. **Turn on the Drive API.** Open the [Google Drive API page](https://console.cloud.google.com/apis/library/drive.googleapis.com) and click **Enable**.
 3. **Describe the app to Google.**
-   1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and click **Get started**. App name: `Encore`. Support email: yours. Audience: **External**. Contact: your email. Agree to the policy and click **Create**.
+   1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and click **Get started**. App name: `Practice`. Support email: yours. Audience: **External**. Contact: your email. Agree to the policy and click **Create**.
    2. Open [Audience](https://console.cloud.google.com/auth/audience). Under **Test users**, add the Google address of everyone who will record. Teachers don't need to be added.
    3. Open [Data Access](https://console.cloud.google.com/auth/scopes), click **Add or remove scopes**, and add this one and no others. Click **Update**, then **Save**.
 
@@ -73,13 +73,17 @@ The client ID and API key aren't secrets: every visitor's browser sees them, and
 
 ### Part 2: open it to everyone
 
-1. Open [Branding](https://console.cloud.google.com/auth/branding) and fill in the home page (`https://mco.dev/encore/`), the privacy policy (`https://mco.dev/privacy/#encore`) and the authorized domain (`mco.dev`).
+1. Open [Branding](https://console.cloud.google.com/auth/branding) and fill in the home page (`https://mco.dev/practice/`), the privacy policy (`https://mco.dev/privacy/#practice`) and the authorized domain (`mco.dev`).
 2. Open [Audience](https://console.cloud.google.com/auth/audience) and click **Publish app**. Until you do, only your test users can record.
 3. Back in Branding, click **Verify branding**, so that Google's sign-in window shows the app's name.
 
+## The old name
+
+This app was called Encore until December 30, 2026. `mco.dev/encore/` leads to the new address, so links sent before then still work. The tags on files in Drive, the saved settings and the browser's store of comments still say `encore`, so that nothing recorded or written before is lost. A folder called “Encore” in someone's Drive keeps its name, and new sessions still go into it.
+
 ## Running locally
 
-Serve the folder above this one on port 4174, then open <http://localhost:4174/encore/>. Browsers only allow the camera on `localhost` and on https.
+Serve the folder above this one on port 4174, then open <http://localhost:4174/practice/>. Browsers only allow the camera on `localhost` and on https.
 
 ```bash
 python3 -m http.server 4174 --directory ..
@@ -94,6 +98,6 @@ The icons are rendered from `icons/icon.svg` and `build/icons/full-bleed.svg` wi
 Code by Marc Cohen is licensed under the [Apache License 2.0](LICENSE). If you
 redistribute it or build on it, keep the [NOTICE](NOTICE) file with your copy, as the
 license requires. I'd also appreciate a credit in your README and on any website or app
-you make from it, such as: *Based on [Encore](https://github.com/mco-gh/encore) by Marc Cohen.*
+you make from it, such as: *Based on [Practice](https://github.com/mco-gh/practice) by Marc Cohen.*
 
 © 2026 Marc Cohen

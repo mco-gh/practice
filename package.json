@@ -1,7 +1,7 @@
 {
-  "name": "encore",
+  "name": "practice",
   "private": true,
-  "description": "Tests for Encore. The app itself has no build step, no runtime dependencies.",
+  "description": "Tests for Practice. The app itself has no build step, no runtime dependencies.",
   "scripts": {
     "test": "playwright test",
     "test:watch-browser": "playwright test --headed --workers=1"

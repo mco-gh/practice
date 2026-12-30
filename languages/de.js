@@ -23,8 +23,8 @@ export default {
     'language': 'Sprache',
 
     // Start page
-    'title': 'Encore — spiel es deiner Lehrkraft vor',
-    'noscript': 'Encore braucht JavaScript, um aufzunehmen.',
+    'title': 'Practice — spiel es deiner Lehrkraft vor',
+    'noscript': 'Practice braucht JavaScript, um aufzunehmen.',
     'hero': 'Spiel es deiner Lehrkraft vor',
     'hero.sub': 'Nimm kurze Videos von deinem Geigenüben auf, schreib dazu, wobei du Hilfe möchtest, und schick alles mit einem einzigen Link an deine Lehrkraft.',
     'connect': 'Google Drive verbinden',
@@ -58,10 +58,10 @@ export default {
     'setup.1': 'Verbinden',
     'setup.1.text': 'Drück oben auf dieser Seite auf „Google Drive verbinden“ und wähle dein Google-Konto.',
     'setup.2': 'Zugriff erlauben',
-    'setup.2.text': 'Google fragt, ob Encore die Dateien nutzen darf, die es in deinem Drive anlegt. Setz das Häkchen, falls es eins gibt, und mach weiter.',
+    'setup.2.text': 'Google fragt, ob Practice die Dateien nutzen darf, die es in deinem Drive anlegt. Setz das Häkchen, falls es eins gibt, und mach weiter.',
     'setup.3': 'Spielen',
-    'setup.3.text': 'Encore legt in deinem Drive einen Ordner namens „Encore“ an und speichert dort jede Session.',
-    'setup.private': 'Encore sieht nur die Dateien, die es selbst angelegt hat, und sonst nichts in deinem Drive.',
+    'setup.3.text': 'Practice legt in deinem Drive einen Ordner namens „Practice“ an und speichert dort jede Session.',
+    'setup.private': 'Practice sieht nur die Dateien, die es selbst angelegt hat, und sonst nichts in deinem Drive.',
     'setup.link': 'Nur du kannst eine Session ansehen, bis du sie beendest. Danach kann jeder, der den Link hat, sie ansehen und kommentieren.',
     'setup.size': 'Eine Minute Video belegt etwa 20 MB deines Google-Speichers.',
     'setup.again': 'Google fragt ab und zu noch einmal nach deinem Konto. Deine Sessions bleiben, wo sie sind.',
@@ -97,7 +97,7 @@ export default {
     'end': 'Session beenden und Link holen',
     'leave': 'Diese Aufnahme ist nicht gespeichert. Verlassen und verlieren?',
     'camera.retry': 'Kamera einschalten',
-    'camera.denied': 'Encore braucht deine Kamera und dein Mikrofon. Erlaube beides für diese Seite in deinem Browser und versuch es noch einmal.',
+    'camera.denied': 'Practice braucht deine Kamera und dein Mikrofon. Erlaube beides für diese Seite in deinem Browser und versuch es noch einmal.',
     'camera.none': 'Kamera und Mikrofon wurden nicht gefunden. Schließ sie an und versuch es noch einmal.',
     'camera.busy': 'Kamera oder Mikrofon funktioniert nicht mehr. Schließ andere Apps, die sie vielleicht benutzen, und versuch es noch einmal.',
     'camera.unsupported': 'Dieser Browser kann keine Videos aufnehmen. Versuch es mit einem aktuellen Chrome, Safari, Edge oder Firefox.',
@@ -160,15 +160,15 @@ export default {
     'until': 'Deine Lehrkraft kann bis {date} kommentieren.',
     'until.over': 'Kommentieren ist nicht mehr möglich, ansehen schon.',
     'extend': 'Kommentare ab jetzt eine Woche lang zulassen',
-    'error.closed': 'Diese Session nimmt gerade keine Kommentare an. Bitte die Person, die du unterrichtest, sie in Encore zu öffnen und Kommentare eine weitere Woche zuzulassen.',
+    'error.closed': 'Diese Session nimmt gerade keine Kommentare an. Bitte die Person, die du unterrichtest, sie in Practice zu öffnen und Kommentare eine weitere Woche zuzulassen.',
 
     // Settings
     'signout': 'Abmelden',
     'signout.help': 'Beim Abmelden verschwindet die Liste der Sessions von diesem Gerät. Alles bleibt in deinem Drive und ist wieder da, wenn du dich neu verbindest.',
 
     // When Google Drive says no
-    'error.setup': 'Encores Verbindung zu Google ist noch nicht eingerichtet.',
-    'error.permission': 'Google hat Encore keine Erlaubnis gegeben, deshalb wurde nichts geändert. Versuch es noch einmal und erlaube den Zugriff, wenn Google fragt.',
+    'error.setup': 'Die Verbindung von Practice zu Google ist noch nicht eingerichtet.',
+    'error.permission': 'Google hat Practice keine Erlaubnis gegeben, deshalb wurde nichts geändert. Versuch es noch einmal und erlaube den Zugriff, wenn Google fragt.',
     'error.popup': 'Dein Browser hat das Anmeldefenster von Google blockiert. Erlaube Pop-ups für diese Seite und versuch es noch einmal.',
     'error.network': 'Google ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.',
     'error.expired': 'Google möchte, dass du dich neu anmeldest. Versuch es noch einmal.',

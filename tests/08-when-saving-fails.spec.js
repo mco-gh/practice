@@ -9,7 +9,7 @@ test('each way saving can fail is explained, and the recording is kept', async (
   await play(page, 'My best take');
   for (const [trouble, words] of [
     ['popup', 'Your browser blocked Google’s sign-in window.'],
-    ['refused', 'Google didn’t give Encore permission'],
+    ['refused', 'Google didn’t give Practice permission'],
     ['full', 'Your Google Drive is full.'],
     ['offline', 'Couldn’t reach Google.'],
   ]) {

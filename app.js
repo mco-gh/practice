@@ -1,4 +1,4 @@
-// Encore: record snippets of practice, keep them in your own Google Drive, and send a
+// Practice: record snippets of practice, keep them in your own Google Drive, and send a
 // session to your teacher as one link. drive.js talks to Google, recorder.js to the camera
 // and microphone; this file runs the pages:
 //
@@ -12,6 +12,7 @@ import { writeComment } from './comment.js';
 import * as store from './feedback.js';
 import { languagePicker, locale, startLanguage, t, tn } from './i18n.js';
 
+// The app was called Encore: names that people never see (saved settings, tags in Drive) stay as they were.
 startLanguage('encore:lang');
 
 const $ = (id) => document.getElementById(id);
@@ -156,7 +157,7 @@ function render() {
   if (page.name === 'watch') renderShared();
   $('account').hidden = !sessions;
   const name = { watch: shared?.name }[page.name] ?? find(page.id)?.name;
-  document.title = name ? `${name} — Encore` : t('title');
+  document.title = name ? `${name} — Practice` : t('title');
 }
 
 // ───────── The start page ─────────

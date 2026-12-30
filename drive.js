@@ -1,6 +1,6 @@
 // Sessions live in the player's own Google Drive, never on mco.dev.
 //
-//   Encore/                     one folder for the app
+//   Practice/                     one folder for the app
 //     <session name>/           one folder for each session
 //       1. <session name>.mp4   one video for each snippet; its description is the player's note
 //       Comment <slot>          feedback from the teacher: all the comments sent in one go
@@ -124,6 +124,8 @@ async function list(q, fields, extra = {}, options = {}) {
   return files;
 }
 
+// The app was called Encore, and still finds its files by the tag `encore`. Changing it would
+// hide every session recorded so far.
 const has = (key, value) => `appProperties has { key='${key}' and value='${value}' }`;
 const toSnippet = (file) => ({ id: file.id, note: file.description ?? '', created: file.createdTime });
 // Feedback is told apart by name, as a teacher's page can't see appProperties.
@@ -166,13 +168,13 @@ const makeFolder = async (name, kind, parent) => (await request(`${FILES}?fields
   json: { name, mimeType: FOLDER, appProperties: { encore: kind }, ...(parent && { parents: [parent] }) },
 })).json();
 
-async function makeFolderInEncore(name, kind) {
+async function makeFolderInHome(name, kind) {
   const [home] = await list(`trashed=false and ${has('encore', 'home')}`, 'id');
-  return makeFolder(name, kind, (home ?? await makeFolder('Encore', 'home')).id);
+  return makeFolder(name, kind, (home ?? await makeFolder('Practice', 'home')).id);
 }
 
 export async function createSession(name) {
-  const folder = await makeFolderInEncore(name, 'session');
+  const folder = await makeFolderInHome(name, 'session');
   return { id: folder.id, name, created: folder.createdTime, key: folder.resourceKey, shared: false, archived: false, snippets: [], feedback: [] };
 }
 

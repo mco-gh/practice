@@ -23,8 +23,8 @@ export default {
     'language': 'Idioma',
 
     // Start page
-    'title': 'Encore — toca para tu profesor',
-    'noscript': 'Encore necesita JavaScript para grabar.',
+    'title': 'Practice — toca para tu profesor',
+    'noscript': 'Practice necesita JavaScript para grabar.',
     'hero': 'Toca para tu profesor',
     'hero.sub': 'Graba vídeos cortos de tu práctica de violín, di en qué quieres ayuda y envíaselo todo a tu profesor con un solo enlace.',
     'connect': 'Conectar Google Drive',
@@ -58,10 +58,10 @@ export default {
     'setup.1': 'Conecta',
     'setup.1.text': 'Pulsa «Conectar Google Drive» en la parte superior de esta página y elige tu cuenta de Google.',
     'setup.2': 'Permite el acceso',
-    'setup.2.text': 'Google pregunta si Encore puede usar los archivos que crea en tu Drive. Marca la casilla si aparece y continúa.',
+    'setup.2.text': 'Google pregunta si Practice puede usar los archivos que crea en tu Drive. Marca la casilla si aparece y continúa.',
     'setup.3': 'Toca',
-    'setup.3.text': 'Encore crea una carpeta llamada «Encore» en tu Drive y guarda ahí cada sesión.',
-    'setup.private': 'Encore solo puede ver los archivos que ha creado, y nada más de tu Drive.',
+    'setup.3.text': 'Practice crea una carpeta llamada «Practice» en tu Drive y guarda ahí cada sesión.',
+    'setup.private': 'Practice solo puede ver los archivos que ha creado, y nada más de tu Drive.',
     'setup.link': 'Solo tú puedes ver una sesión hasta que la terminas. Después, cualquiera que tenga el enlace puede verla y dejar comentarios.',
     'setup.size': 'Un minuto de vídeo ocupa unos 20 MB de tu almacenamiento de Google.',
     'setup.again': 'De vez en cuando, Google te pide que confirmes tu cuenta otra vez. Tus sesiones siguen en su sitio.',
@@ -97,7 +97,7 @@ export default {
     'end': 'Terminar la sesión y obtener el enlace',
     'leave': 'Esta grabación no está guardada. ¿Salir y perderla?',
     'camera.retry': 'Encender la cámara',
-    'camera.denied': 'Encore necesita la cámara y el micrófono. Permítelos para este sitio en tu navegador y vuelve a intentarlo.',
+    'camera.denied': 'Practice necesita la cámara y el micrófono. Permítelos para este sitio en tu navegador y vuelve a intentarlo.',
     'camera.none': 'No se encuentran la cámara y el micrófono. Conéctalos y vuelve a intentarlo.',
     'camera.busy': 'La cámara o el micrófono han dejado de funcionar. Cierra otras apps que puedan estar usándolos y vuelve a intentarlo.',
     'camera.unsupported': 'Este navegador no puede grabar vídeo. Prueba con una versión reciente de Chrome, Safari, Edge o Firefox.',
@@ -160,15 +160,15 @@ export default {
     'until': 'Tu profesor puede comentar hasta el {date}.',
     'until.over': 'Los comentarios están cerrados, pero la sesión aún se puede ver.',
     'extend': 'Dejar abiertos los comentarios una semana más',
-    'error.closed': 'Esta sesión no admite comentarios en este momento. Pide a tu estudiante que la abra en Encore y deje abiertos los comentarios una semana más.',
+    'error.closed': 'Esta sesión no admite comentarios en este momento. Pide a tu estudiante que la abra en Practice y deje abiertos los comentarios una semana más.',
 
     // Settings
     'signout': 'Cerrar sesión',
     'signout.help': 'Al cerrar sesión se borra la lista de sesiones de este dispositivo. Todo sigue en tu Drive y vuelve cuando te conectas de nuevo.',
 
     // When Google Drive says no
-    'error.setup': 'La conexión de Encore con Google aún no está configurada.',
-    'error.permission': 'Google no ha dado permiso a Encore, así que no ha cambiado nada. Inténtalo de nuevo y permite el acceso cuando Google lo pida.',
+    'error.setup': 'La conexión de Practice con Google aún no está configurada.',
+    'error.permission': 'Google no ha dado permiso a Practice, así que no ha cambiado nada. Inténtalo de nuevo y permite el acceso cuando Google lo pida.',
     'error.popup': 'Tu navegador ha bloqueado la ventana de inicio de sesión de Google. Permite las ventanas emergentes en este sitio e inténtalo de nuevo.',
     'error.network': 'No se ha podido conectar con Google. Comprueba tu conexión e inténtalo de nuevo.',
     'error.expired': 'Google necesita que inicies sesión otra vez. Vuelve a intentarlo.',

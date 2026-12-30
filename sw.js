@@ -1,8 +1,8 @@
 // Offline support: network first, falling back to the cached app shell.
 // Saving needs the network anyway; this keeps the app opening instantly and
 // working as an installed app. Bump VERSION whenever any file below changes.
-const VERSION = 'v3';
-const CACHE = `encore-${VERSION}`;
+const VERSION = 'v4';
+const CACHE = `practice-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('encore-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^(encore|practice)-/.test(k) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

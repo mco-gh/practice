@@ -13,7 +13,7 @@ test('refusing the camera is explained, and trying again works', async ({ page }
   await fakeGoogle(page);
   await openApp(page);
   await startSession(page, 'Minuet');
-  await expect(page.getByRole('alert')).toHaveText(/^Encore needs your camera and microphone\./);
+  await expect(page.getByRole('alert')).toHaveText(/^Practice needs your camera and microphone\./);
   await expect(button(page, 'Record a snippet')).toBeDisabled();
   await button(page, 'Turn on the camera').click();
   await expect(page.getByRole('alert')).toBeHidden();
