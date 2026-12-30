@@ -12,7 +12,7 @@ import { writeComment } from './comment.js';
 import * as store from './feedback.js';
 import { languagePicker, locale, startLanguage, t, tn } from './i18n.js';
 
-// The app was called Encore: names that people never see (saved settings, tags in Drive) stay as they were.
+// The app was called Encore: saved settings, and the store in feedback.js, keep that name.
 startLanguage('encore:lang');
 
 const $ = (id) => document.getElementById(id);
@@ -26,12 +26,12 @@ const el = (tag, props = {}, ...children) => {
 // Google Drive has the real list. This device keeps a copy, so the page can show it
 // straight away; null means Drive was never connected here.
 let sessions = null;
-try { sessions = JSON.parse(localStorage.getItem('encore:sessions')); } catch {}
+try { sessions = JSON.parse(localStorage.getItem('practice:sessions')); } catch {}
 for (const session of sessions ?? []) session.feedback ??= []; // a copy from before feedback came all at once
 function keep() {
   try {
-    if (sessions) localStorage.setItem('encore:sessions', JSON.stringify(sessions));
-    else localStorage.removeItem('encore:sessions');
+    if (sessions) localStorage.setItem('practice:sessions', JSON.stringify(sessions));
+    else localStorage.removeItem('practice:sessions');
   } catch {}
 }
 const update = (session, changes) => { Object.assign(session, changes); keep(); render(); };

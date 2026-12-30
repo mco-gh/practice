@@ -79,7 +79,7 @@ The client ID and API key aren't secrets: every visitor's browser sees them, and
 
 ## The old name
 
-This app was called Encore until December 30, 2026. `mco.dev/encore/` leads to the new address, so links sent before then still work. The tags on files in Drive, the saved settings and the browser's store of comments still say `encore`, so that nothing recorded or written before is lost. A folder called “Encore” in someone's Drive keeps its name, and new sessions still go into it.
+This app was called Encore until December 30, 2026. `mco.dev/encore/` leads to the new address. Settings and the browser's store of comments are still saved under `encore`. Files in Drive are now tagged `practice`, so sessions recorded before the change aren't listed. They're still in Drive, in a folder called “Encore”.
 
 ## Running locally
 

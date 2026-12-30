@@ -94,7 +94,7 @@ async function answerDrive(page, google) {
       const q = url.searchParams.get('q'), parent = q.match(/'([^']+)' in parents/)?.[1];
       const kinds = [...q.matchAll(/value='(\w+)'/g)].map((match) => match[1]);
       const found = [...files.values()].filter((one) => readable(one) && !isTrashed(one)
-        && (!parent || one.parents?.[0] === parent) && (!kinds.length || kinds.includes(one.appProperties?.encore)) && !(parent && one.mimeType === FOLDER));
+        && (!parent || one.parents?.[0] === parent) && (!kinds.length || kinds.includes(one.appProperties?.practice)) && !(parent && one.mimeType === FOLDER));
       return reply({ files: found.map(({ data, ...one }) => one) });
     }
     if (!file || !readable(file)) return refuse(404, 'notFound');

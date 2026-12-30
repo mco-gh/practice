@@ -124,8 +124,7 @@ async function list(q, fields, extra = {}, options = {}) {
   return files;
 }
 
-// The app was called Encore, and still finds its files by the tag `encore`. Changing it would
-// hide every session recorded so far.
+// The app finds its files by the tag `practice`: changing it would hide every session.
 const has = (key, value) => `appProperties has { key='${key}' and value='${value}' }`;
 const toSnippet = (file) => ({ id: file.id, note: file.description ?? '', created: file.createdTime });
 // Feedback is told apart by name, as a teacher's page can't see appProperties.
@@ -137,10 +136,10 @@ const toFeedback = (file) => ({ id: file.id, slot: file.name.match(SLOT)[1], cre
 /** Every session in the player's Drive, with its snippets in the order they were recorded. */
 export async function listSessions() {
   const files = await list(
-    `trashed=false and (${has('encore', 'session')} or ${has('encore', 'snippet')} or ${has('encore', 'comment')} or ${has('encore', 'box')})`,
+    `trashed=false and (${has('practice', 'session')} or ${has('practice', 'snippet')} or ${has('practice', 'comment')} or ${has('practice', 'box')})`,
     'id,name,description,mimeType,createdTime,parents,resourceKey,appProperties',
   );
-  const sessions = files.filter((file) => file.appProperties.encore === 'session').map((file) => ({
+  const sessions = files.filter((file) => file.appProperties.practice === 'session').map((file) => ({
     id: file.id,
     name: file.name,
     created: file.createdTime,
@@ -156,20 +155,20 @@ export async function listSessions() {
   const byId = new Map(sessions.map((session) => [session.id, session]));
   for (const file of files) {
     const session = byId.get(file.parents?.[0]);
-    if (file.appProperties.encore === 'snippet') session?.snippets.push(toSnippet(file));
-    if (file.appProperties.encore === 'comment') session?.feedback.push(toFeedback(file));
-    if (file.appProperties.encore === 'box' && session) session.box = file.id;
+    if (file.appProperties.practice === 'snippet') session?.snippets.push(toSnippet(file));
+    if (file.appProperties.practice === 'comment') session?.feedback.push(toFeedback(file));
+    if (file.appProperties.practice === 'box' && session) session.box = file.id;
   }
   return sessions;
 }
 
 const makeFolder = async (name, kind, parent) => (await request(`${FILES}?fields=id,createdTime,resourceKey`, {
   method: 'POST',
-  json: { name, mimeType: FOLDER, appProperties: { encore: kind }, ...(parent && { parents: [parent] }) },
+  json: { name, mimeType: FOLDER, appProperties: { practice: kind }, ...(parent && { parents: [parent] }) },
 })).json();
 
 async function makeFolderInHome(name, kind) {
-  const [home] = await list(`trashed=false and ${has('encore', 'home')}`, 'id');
+  const [home] = await list(`trashed=false and ${has('practice', 'home')}`, 'id');
   return makeFolder(name, kind, (home ?? await makeFolder('Practice', 'home')).id);
 }
 
@@ -210,7 +209,7 @@ export async function saveSnippet(session, { blob, note }, onProgress) {
   const type = blob.type.split(';')[0];
   const address = await announce(type, {
     name: `${session.snippets.length + 1}. ${session.name}.${type.endsWith('mp4') ? 'mp4' : 'webm'}`,
-    description: note, parents: [session.id], appProperties: { encore: 'snippet' },
+    description: note, parents: [session.id], appProperties: { practice: 'snippet' },
   });
   return toSnippet(await send(address, blob, type, onProgress));
 }
@@ -255,7 +254,7 @@ export const readSnippet = async (id) => (await request(`${FILES}/${id}?alt=medi
 
 const SLOTS = 10;
 const OPEN_FOR = 7 * 864e5 - 36e5; // Google's week, less an hour to be safe
-const FEEDBACK = 'application/x-encore-comment';
+const FEEDBACK = 'application/x-practice-comment';
 
 /** Take feedback for a week from now. */
 export async function openFeedback(session) {
@@ -263,12 +262,12 @@ export async function openFeedback(session) {
   const until = new Date(Date.now() + OPEN_FOR).toISOString();
   const slots = await Promise.all(Array.from({ length: SLOTS }, async (_, i) => ({
     slot: `${batch}-${i + 1}`,
-    address: await announce(FEEDBACK, { name: `Comment ${batch}-${i + 1}`, parents: [session.id], appProperties: { encore: 'comment' } }),
+    address: await announce(FEEDBACK, { name: `Comment ${batch}-${i + 1}`, parents: [session.id], appProperties: { practice: 'comment' } }),
   })));
   const description = JSON.stringify({ until, slots });
   const box = await (await request(`${FILES}${session.box ? `/${session.box}` : ''}?fields=id,description`, {
     method: session.box ? 'PATCH' : 'POST',
-    json: { description, ...(!session.box && { name: 'Comment box.json', mimeType: 'application/json', parents: [session.id], appProperties: { encore: 'box' } }) },
+    json: { description, ...(!session.box && { name: 'Comment box.json', mimeType: 'application/json', parents: [session.id], appProperties: { practice: 'box' } }) },
   })).json();
   if (box.description !== description) throw new DriveError('failed', 'the comment box was cut short');
   await change(session.id, { appProperties: { commentsUntil: until } });
